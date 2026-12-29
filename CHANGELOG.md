@@ -7,6 +7,77 @@
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-29
+
+本次版本主要围绕 **系列专栏、阅读交互与分享、多评论引擎、SEO 与重定向、RSS 及搜索体验** 进行全面增强，并统一评论配置入口与文末布局，进一步完善博客内容组织与部署体验。
+
+### 新增
+
+- **系列 / 专栏支持**
+  - 新增 `series` 与 `seriesOrder` frontmatter 字段及构建期校验。
+  - 新增 `/series/` 系列索引页与 `/series/[name]/` 系列分页页，接入 `/explore/` 发现页与主导航高亮。
+  - 文章卡片显示系列标注；文章详情页提供单行可折叠系列导航条（`SeriesNav.astro`）。
+
+- **文章分享与文末作者卡片**
+  - 新增 `PostShare.astro` 文章分享栏，支持复制链接、X、微博与系统原生分享（Web Share API），零第三方 SDK，可通过 `posts.share` 配置开关与渠道顺序。
+  - 新增 `AuthorCard.astro` 文末作者卡片与 `site.avatar` 头像配置（缺省自动回落为站点印章），可通过 `posts.authorCard` 控制显隐。
+
+- **评论 Provider 抽象与 Giscus 支持**
+  - 统一由 `Comments.astro` 按 `comments.provider`（`"none"` / `"remark42"` / `"giscus"`）分发渲染，私密文章自动排除评论。
+  - 新增 `Giscus.astro` 完整配置支持，提供滚动懒加载、明暗主题同步，以及构建期 CSP 自动放行对应域名。
+
+- **正文标题锚点与外链增强**
+  - 正文 H2–H4 标题支持悬停/聚焦显示并一键复制锚点链接。
+  - 正文外部链接默认在新窗口打开并附加 `rel="noopener noreferrer"`，可通过 `posts.externalLinksNewTab` 控制。
+
+- **文章页 SEO 与结构化数据增强**
+  - 公开非草稿文章补齐 `article:*` 与 `author` meta 标签。
+  - 扩展 `BlogPosting` JSON-LD（新增 `image`、`wordCount`、`timeRequired`、`isPartOf`）并新增 `BreadcrumbList` 结构化数据。
+  - Sitemap 为全量公开文章写入 `lastmod`。
+
+- **自定义 Slug 与旧链接 Alias 301 重定向**
+  - 新增 `slug` 与 `aliases` frontmatter 字段及冲突校验（私密文章与草稿不生成公开重定向）。
+  - 构建期自动同步生成 Cloudflare Pages / Netlify 使用的 `dist/_redirects` 与 Vercel 使用的 `vercel.ts` `redirects`（301）。
+
+- **RSS 全文输出与分类 / 标签独立订阅源**
+  - 新增 `rss.fullText` 配置，支持按需在 RSS 中输出文章正文 HTML（默认 `false`，保持摘要输出）。
+  - 新增 `/category/[name]/rss.xml` 与 `/tags/[tag]/rss.xml` 独立订阅源，并在对应页面 `<head>` 注入 RSS 自动发现链接。
+
+- **搜索体验增强**
+  - 新增全局搜索快捷键 `/` 与 `Ctrl/⌘ + K`。
+  - 搜索页支持 `?q=` / `?cat=` URL 参数同步、Pagefind 分类筛选标签、一键清空按钮与本地搜索历史记录。
+
+### 调整
+
+- **统一评论配置入口**
+  - 将 `remark42` 配置从 `.env`（`PUBLIC_REMARK42_HOST` / `PUBLIC_REMARK42_SITE_ID`）迁移至 `manga-paper.config.ts` 的 `comments.remark42`，与 `comments.giscus` 统一管理。
+  - 完善 `remark42.host`（合法 `http(s)` URL，自动去除尾斜杠）与 `remark42.siteId` 的构建期校验。
+
+- **优化文章末尾布局**
+  - 将作者卡片与分享按钮合并为统一的文末尾注卡（`PostFooterCard.astro`），社交入口采用无框轻量样式。
+  - 系列目录默认折叠为单行条，且与文章上下篇导航自动去重，减少文末视觉堆叠。
+
+### 工程
+
+- **清理冗余字体与死代码**
+  - 删除未使用的 `assets/fonts/MapleMono-NF-CN-Italic.ttf` 字体文件。
+  - 移除 `src/config.ts` 中废弃的 `remark42` 与 `isRemark42Enabled` 导出。
+
+- **模块化工具与插件整理**
+  - 抽取 `series`、`share`、`comments`、`aliases`、`rss` / `rss-html`、`search`、`clipboard` 等纯逻辑与交互脚本模块。
+  - 新增 `rehype-heading-anchors` 与 `rehype-external-links` Markdown 插件。
+
+- **同步项目文档**
+  - 更新中英文 README、`.env.example`、配置注释与《MangaPaper 使用指南》，并补充示例文章的系列标注。
+
+### 升级注意
+
+- **remark42 配置迁移（破坏性配置调整）**：不再读取 `.env` 中的 `PUBLIC_REMARK42_HOST` 与 `PUBLIC_REMARK42_SITE_ID`。已启用 remark42 的站点升级后，需在 `manga-paper.config.ts` 中配置 `comments: { provider: "remark42", remark42: { host, siteId } }`，并清理 `.env` 与部署平台中的旧变量。
+- **新增配置均为可选**：`series` / `slug` / `aliases`、`posts.share` / `posts.authorCard` / `posts.externalLinksNewTab`、`site.avatar`、`rss.fullText`、`comments` 均带安全默认值，未配置时保持原有行为（`rss.fullText` 默认 `false`，`comments` 默认 `"none"`）。
+- **外链默认新窗口打开**：正文外部链接默认附加 `target="_blank"` 与 `rel="noopener noreferrer"`；如需保持当前页跳转，可在 `manga-paper.config.ts` 中设置 `posts.externalLinksNewTab: false`。
+- **静态重定向双平台同步**：配置 `aliases` 后，Cloudflare Pages / Netlify 自动读取构建生成的 `dist/_redirects`，Vercel 自动读取 `vercel.ts` 的 `redirects`，无需手动维护两套规则。
+- **自定义组件迁移提示**：如果 fork 后修改过旧版 `Comments.astro` / `Remark42` 或文章页尾结构，升级时需对照新版 `Comments.astro`、`PostFooterCard.astro` 与 `SeriesNav.astro` 合并改动。
+
 ## [2.1.1] - 2026-10-27
 
 本次版本主要完善 **站点身份配置、分类视觉、草稿预览与内容发现**，新增发现页和分类索引，并统一文章列表展示，进一步提升模板的可配置性与内容管理体验。
@@ -405,7 +476,8 @@
 - 构建产物断言 `npm run verify`：私密零泄漏、索引页数、关键产物。
 - RSS / sitemap（私密与草稿自动排除）、双平台部署（Vercel / Cloudflare Pages）。
 
-[Unreleased]: https://github.com/lavieio/manga-paper-template/compare/v2.1.1...HEAD
+[Unreleased]: https://github.com/lavieio/manga-paper-template/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/lavieio/manga-paper-template/compare/v2.1.1...v2.2.0
 [2.1.1]: https://github.com/lavieio/manga-paper-template/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/lavieio/manga-paper-template/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/lavieio/manga-paper-template/compare/v1.6.1...v2.0.0
