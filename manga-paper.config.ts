@@ -65,6 +65,8 @@ export default defineConfig({
     // },
     /** 可选：是否在公开文章末尾显示作者卡片；默认 true */
     // authorCard: true,
+    /** 可选：正文外链是否新窗口打开并附带安全 rel；默认 true */
+    // externalLinksNewTab: true,
   },
 
   /**
