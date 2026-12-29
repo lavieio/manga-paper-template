@@ -20,7 +20,7 @@ MangaPaper 是一个漫画稿纸风格的开源博客模板。点阵纸背景、
 - **自托管字体**：使用 Maple Mono NF CN；构建时按站点内容生成字体子集，无需依赖第三方字体 CDN。
 - **完整的内容组织**：精选文章、分类索引、标签、系列 / 专栏、发现页、归档时间轴、草稿（开发环境可预览）与分页（每页默认 8 篇）。
 - **发现页与分类 / 系列索引**：`/explore/` 汇总分类、标签与系列入口，`/categories/` 按分类浏览全部文章，`/series/` 按系列浏览连载；文章列表只做全量分页，分类、标签与系列从发现页进入，主导航保持五个入口。
-- **阅读体验优化**：文章目录与滚动高亮、代码一键复制、原生文章分享按钮（复制链接 / X / 微博 / 系统分享）、PhotoSwipe 图片灯箱，以及构建期图片尺寸处理以减少布局偏移。
+- **阅读体验优化**：文章目录与滚动高亮、代码一键复制、原生文章分享按钮（复制链接 / X / 微博 / 系统分享）、文末作者卡片、PhotoSwipe 图片灯箱，以及构建期图片尺寸处理以减少布局偏移。
 - **静态全文搜索**：集成 Pagefind，构建时生成索引，支持中文检索。
 - **SEO 与分享**：生成 sitemap、RSS、robots.txt，并为公开文章生成 1200 × 630 OG 分享图；生产构建中草稿与私密文章不会进入公开索引或生成分享图，草稿在 `npm run dev` 下仍可预览。
 - **私密文章**：构建时使用 AES-256-GCM 加密，静态站点只发布密文；访客在 `/private` 页面输入密码后，由浏览器解密内容。
@@ -95,6 +95,7 @@ export default defineConfig({
     lang: "zh-CN",              // HTML lang / OG locale / RSS / JSON-LD
     timeZone: "Asia/Shanghai",  // 日期展示时区
     favicon: "/favicon.svg",
+    // avatar: "/images/avatar.png", // 可选：作者头像；缺省时文末作者卡片回落为印章
     sealText: "M",              // 页头与默认分享卡的印章字；缺省取站名首字
     footer: {
       copyright: "Copyright © {year} | All rights reserved.",
@@ -115,6 +116,7 @@ export default defineConfig({
     perPage: 8,       // 列表每页篇数
     recentCount: 3,   // 首页「最近更新」条数
     // share: { enabled: true, channels: ["copy", "x", "weibo", "native"] }, // 可选：文章分享按钮
+    // authorCard: true,                                                     // 可选：文末作者卡片
   },
   socials: [
     { label: "GitHub", url: "https://github.com/you/repo", icon: "github", primary: true },
@@ -131,11 +133,13 @@ export default defineConfig({
 | `site.author` / `site.bio` | 作者与站点简介；也用于关于页描述或默认分享卡片的文案兜底 |
 | `site.lang` / `site.timeZone` | HTML `lang`、OG locale、RSS 与 JSON-LD 语言 / 日期展示时区；默认 `zh-CN` / `Asia/Shanghai` |
 | `site.favicon` / `site.sealText` | favicon 路径 / 页头与默认分享卡的印章字；印章缺省取站名首字 |
+| `site.avatar` | 可选：作者头像（站内路径 `/...` 或 `https://` 地址）；缺省时文末作者卡片回落为印章 |
 | `site.footer` | `copyright` 支持 `{year}` 占位；`links[]` 放 ICP / 公安备案或自定义入口 |
 | `categories.colors` | 可选：分类贴纸色覆盖；未列出的分类按名称稳定取色 |
 | `posts.perPage` / `posts.recentCount` | 列表分页篇数 / 首页「最近更新」条数 |
 | `posts.share` | 可选：文章分享按钮配置（`enabled` 与 `channels`：`copy` / `x` / `weibo` / `native`） |
-| `socials[]` | 首页快捷入口，数组顺序即显示顺序；`primary: true` 用于突出主入口，最多设置一个 |
+| `posts.authorCard` | 可选：是否在公开文章末尾显示作者卡片，默认 `true` |
+| `socials[]` | 首页快捷入口与文末作者卡片的入口列表，数组顺序即显示顺序；`primary: true` 用于突出主入口，最多设置一个 |
 
 `site.footer.copyright` 里的 `{year}` 会替换成站点时区下的当前年份；`site.footer.links` 适合放 ICP 备案、公安备案或其它页脚入口，内容为空时整行不渲染。
 
@@ -145,7 +149,7 @@ export default defineConfig({
 >
 > `site.timeZone` 只影响日期展示与页脚年份；`date` / `updated` 的注入钩子独立运行，固定使用 `Asia/Shanghai`。
 
-`socials` 只控制**首页快捷入口条**，不会显示在关于页。RSS 由模板自动追加，无需重复配置；页脚自带 RSS 与私密文章入口。
+`socials` 用于**首页快捷入口条与文末作者卡片**，不会显示在关于页。RSS 由模板自动追加，无需重复配置；页脚自带 RSS 与私密文章入口。
 
 ### 自定义入口图标
 

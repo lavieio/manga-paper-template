@@ -1,0 +1,168 @@
+---
+/**
+ * 文末作者卡片：仅在公开文章末尾渲染。
+ * 头像缺省时回落到朱砂印章（site.sealText），避免 404；
+ * 社交入口复用配置里的 socials（不含固定追加的 RSS）。
+ */
+import SocialIcon from "./SocialIcon.astro";
+import { authorSocials, site } from "../config";
+---
+
+<aside class="author-card" aria-label="关于作者">
+  {
+    site.avatar ? (
+      <img
+        class="author-avatar"
+        src={site.avatar}
+        alt={site.author}
+        width="64"
+        height="64"
+        loading="lazy"
+        decoding="async"
+        data-author-avatar="true"
+      />
+    ) : (
+      <div class="author-seal" aria-hidden="true">{site.sealText}</div>
+    )
+  }
+  <div class="author-body">
+    <div class="author-head">
+      <span class="sticker blue">作者</span>
+      <strong class="author-name">{site.author}</strong>
+      <a class="author-about" href="/about/">关于 →</a>
+    </div>
+    <p class="author-bio">{site.bio}</p>
+    {
+      authorSocials.length > 0 && (
+        <div class="author-links">
+          {authorSocials.map((item) => (
+            <a
+              class="author-link"
+              href={item.href}
+              target={item.external ? "_blank" : undefined}
+              rel={item.external ? "noopener noreferrer" : undefined}
+            >
+              <SocialIcon icon={item.icon} size={13} />
+              <span>{item.label}</span>
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</aside>
+
+<style>
+  .author-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    margin-top: 28px;
+    padding: 18px 20px;
+    border: 3px solid var(--ink);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  .author-avatar,
+  .author-seal {
+    flex: none;
+    width: 64px;
+    height: 64px;
+    border: 3px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .author-avatar {
+    object-fit: cover;
+    background: var(--paper);
+  }
+  .author-seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--red);
+    color: var(--on-dark-fill);
+    font-size: 30px;
+    font-weight: 700;
+    transform: rotate(-3deg);
+  }
+  .author-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .author-head {
+    display: flex;
+    align-items: center;
+    gap: 8px 12px;
+    flex-wrap: wrap;
+  }
+  .author-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .author-about {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-min);
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--red-ink);
+  }
+  .author-about:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .author-bio {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+  .author-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    margin-top: 12px;
+  }
+  .author-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.12s ease;
+  }
+  .author-link:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  @media (max-width: 640px) {
+    .author-card {
+      padding: 14px 16px;
+      gap: 14px;
+    }
+    .author-avatar,
+    .author-seal {
+      width: 52px;
+      height: 52px;
+      font-size: 24px;
+    }
+    .author-about {
+      margin-left: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .author-link {
+      transition: none;
+    }
+  }
+</style>

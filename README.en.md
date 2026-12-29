@@ -20,7 +20,7 @@ Built with Astro, MangaPaper generates a fully static site, so you do not need t
 - **Self-hosted fonts:** Uses Maple Mono NF CN and generates font subsets from site content during the build, without relying on a third-party font CDN.
 - **Complete content organization:** Featured posts, a category index, tags, series, an explore hub, an archive timeline, drafts (previewable in dev), and pagination (8 posts per page by default).
 - **Explore hub and category/series indexes:** `/explore/` gathers category, tag, and series entry points, `/categories/` lists all categories, and `/series/` lists multi-part series. The all-posts page is a flat paginated feed; categories, tags, and series are reached through the explore hub, and the main navigation stays at five items.
-- **Reading enhancements:** Table of contents with scroll highlighting, one-click code copying, native post share buttons (copy link / X / Weibo / Web Share), PhotoSwipe image lightbox, and build-time image dimensions to help reduce layout shifts.
+- **Reading enhancements:** Table of contents with scroll highlighting, one-click code copying, native post share buttons (copy link / X / Weibo / Web Share), author card below posts, PhotoSwipe image lightbox, and build-time image dimensions to help reduce layout shifts.
 - **Static full-text search:** Pagefind generates the search index at build time and supports Chinese queries.
 - **SEO and sharing:** Generates a sitemap, RSS feed, and `robots.txt`, plus 1200 × 630 OG images for public posts. In production builds, drafts and private posts are excluded from public indexes and do not receive share images; drafts remain previewable under `npm run dev`.
 - **Private posts:** Content is encrypted with AES-256-GCM during the build; only ciphertext is published to the static site. Readers enter a password at `/private`, where content is decrypted in the browser.
@@ -95,6 +95,7 @@ export default defineConfig({
     lang: "en-US",              // <html lang>, OG locale, RSS and JSON-LD
     timeZone: "Asia/Shanghai",  // Time zone for displayed dates
     favicon: "/favicon.svg",
+    // avatar: "/images/avatar.png", // Optional: author avatar; falls back to seal in the author card
     sealText: "M",              // Header / default share-card seal; defaults to the first character of the name
     footer: {
       copyright: "Copyright © {year} | All rights reserved.",
@@ -115,6 +116,7 @@ export default defineConfig({
     perPage: 8,       // Posts per listing page
     recentCount: 3,   // Number of recent posts on the homepage
     // share: { enabled: true, channels: ["copy", "x", "weibo", "native"] }, // Optional: post share buttons
+    // authorCard: true,                                                     // Optional: author card below posts
   },
   socials: [
     { label: "GitHub", url: "https://github.com/you/repo", icon: "github", primary: true },
@@ -131,11 +133,13 @@ export default defineConfig({
 | `site.author` / `site.bio` | Author and site description; also used as fallbacks for the About page description and default share-card copy |
 | `site.lang` / `site.timeZone` | HTML `lang`, OG locale, RSS and JSON-LD language / time zone for displayed dates; defaults to `zh-CN` / `Asia/Shanghai` |
 | `site.favicon` / `site.sealText` | Favicon path / header and default share-card seal; the seal defaults to the first character of the site name |
+| `site.avatar` | Optional: author avatar (site path `/...` or `https://` URL); falls back to the seal in the author card |
 | `site.footer` | `copyright` supports a `{year}` placeholder; `links[]` holds ICP / public-security filings or custom entries |
 | `categories.colors` | Optional category sticker-color overrides; unlisted categories are colored by a stable name hash |
 | `posts.perPage` / `posts.recentCount` | Posts per listing page / number of recent posts on the homepage |
 | `posts.share` | Optional: post share button config (`enabled` and `channels`: `copy` / `x` / `weibo` / `native`) |
-| `socials[]` | Homepage shortcuts, displayed in array order; `primary: true` highlights the main link. Set it on at most one item. |
+| `posts.authorCard` | Optional: whether to show the author card below public posts; defaults to `true` |
+| `socials[]` | Homepage shortcuts and author-card links, displayed in array order; `primary: true` highlights the main link. Set it on at most one item. |
 
 The `{year}` placeholder in `site.footer.copyright` is replaced with the current year in the site time zone. `site.footer.links` is intended for ICP / public-security filings or other footer entries; the row is not rendered when the list is empty.
 
@@ -145,7 +149,7 @@ Category sticker colors are chosen from an 8-color palette (`cyan` / `pink` / `y
 >
 > `site.timeZone` only affects displayed dates and the footer year. The `date` / `updated` injection hook runs independently and always uses `Asia/Shanghai`.
 
-`socials` controls **only the homepage shortcut bar**; these links are not shown on the About page. The template appends RSS automatically, so do not add it again. RSS and the private-post link are included in the footer by default.
+`socials` controls **the homepage shortcut bar and post-footer author card**; these links are not shown on the About page. The template appends RSS automatically, so do not add it again. RSS and the private-post link are included in the footer by default.
 
 ### Custom shortcut icons
 

@@ -23,6 +23,8 @@ export default defineConfig({
     timeZone: "Asia/Shanghai",
     /** favicon 路径，支持站内路径与 http(s) URL */
     favicon: "/favicon.svg",
+    /** 可选：作者头像（站内路径 `/...` 或 `https://` 地址）；缺省时文末作者卡片回落为印章 */
+    // avatar: "/images/avatar.png",
     /** 页头与默认分享卡的印章字；建议只写一个字符，改成站名首字或自定义字 */
     sealText: "M",
     footer: {
@@ -61,10 +63,12 @@ export default defineConfig({
     //   enabled: true,
     //   channels: ["copy", "x", "weibo", "native"],
     // },
+    /** 可选：是否在公开文章末尾显示作者卡片；默认 true */
+    // authorCard: true,
   },
 
   /**
-   * 你的入口列表：仅用于首页贴纸条（不会显示在关于页），顺序即展示顺序。
+   * 你的入口列表：用于首页贴纸条与文末作者卡片（不会显示在关于页），顺序即展示顺序。
    * RSS 与私密文章由模板固定追加，不用写在这里。
    *
    * `icon` 三种写法都认：

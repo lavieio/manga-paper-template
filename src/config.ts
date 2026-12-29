@@ -22,6 +22,12 @@ export const posts = { ...userConfig.posts } as const;
 /** 文章分享按钮配置：默认启用全部原生渠道 */
 export const postShare: ResolvedPostShareConfig = resolvePostShareConfig(userConfig.posts.share);
 
+/** 是否在公开文章末尾显示作者卡片 */
+export const showAuthorCard: boolean = userConfig.posts.authorCard ?? true;
+
+/** 作者卡片的社交入口（不含固定追加的 RSS） */
+export const authorSocials = resolveSocials(userConfig.socials);
+
 /** 分类贴纸色覆盖：未列出的分类由 categoryColor() 按名称稳定取色 */
 export const categoryColors = resolveCategoryColors(userConfig.categories?.colors);
 

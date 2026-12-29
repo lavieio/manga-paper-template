@@ -8,8 +8,9 @@ import BackToTop from "../../components/BackToTop.astro";
 import Comments from "../../components/Comments.astro";
 import PrivateUnlock from "../../components/PrivateUnlock.astro";
 import PostShare from "../../components/PostShare.astro";
+import AuthorCard from "../../components/AuthorCard.astro";
 import SeriesNav from "../../components/SeriesNav.astro";
-import { site, categoryColors, postShare } from "../../config";
+import { site, categoryColors, postShare, showAuthorCard } from "../../config";
 import { encryptText, getPrivatePassword, type EncryptedPayload } from "../../utils/crypto/private-crypto";
 import {
   getPublishedPosts,
@@ -160,6 +161,8 @@ const jsonLd = privatePayload
             />
           )
         }
+
+        {showAuthorCard && <AuthorCard />}
 
         {seriesContext && <SeriesNav context={seriesContext} />}
 
