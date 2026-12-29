@@ -346,6 +346,56 @@
   background: rgba(181, 52, 46, 0.06);
   font-style: italic;
 }
+/* ── 提示块 / Admonition（GitHub 风格 callout，全量走 token）── */
+.prose .admonition {
+  --admonition-accent: var(--blue);
+  --admonition-ink: var(--on-light-fill);
+  margin: 24px 0;
+  border: 3px solid var(--ink);
+  box-shadow: var(--shadow);
+  background: var(--card);
+}
+.prose .admonition-tip {
+  --admonition-accent: var(--green);
+}
+.prose .admonition-important {
+  --admonition-accent: var(--violet);
+}
+.prose .admonition-warning {
+  --admonition-accent: var(--yellow-fill);
+  --admonition-ink: var(--on-yellow-fill);
+}
+.prose .admonition-caution {
+  --admonition-accent: var(--red);
+  --admonition-ink: var(--on-dark-fill);
+}
+.prose .admonition-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-bottom: 3px solid var(--ink);
+  background: var(--admonition-accent);
+  color: var(--admonition-ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.prose .admonition-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.prose .admonition-body {
+  padding: 12px 16px;
+}
+.prose .admonition-body > :first-child {
+  margin-top: 0;
+}
+.prose .admonition-body > :last-child {
+  margin-bottom: 0;
+}
 .prose hr {
   margin: 40px 0;
   border: none;
