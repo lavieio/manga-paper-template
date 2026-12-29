@@ -259,6 +259,12 @@ GitHub-style callouts (`NOTE` / `TIP` / `IMPORTANT` / `WARNING` / `CAUTION` / `D
 - **Math (KaTeX):** Supports inline `$E=mc^2$` and block `$$...$$` formulas. Styles are loaded only on posts containing math.
 - **Mermaid diagrams:** Use ```` ```mermaid ```` fenced blocks. Diagrams are lazy-loaded client-side, follow the light/dark theme, and fall back to source code if JS fails.
 
+### Image optimization
+
+- **Raster images in `public/`:** Production builds automatically generate multi-width AVIF/WebP variants via Sharp (cached in `.cache/images/` and copied to `dist/_images/`). The first post image receives `fetchpriority="high"`, and the lightbox keeps the original source. Set `ASTRO_OPTIMIZE_IMAGES=0` to disable.
+- **`src/assets/` images:** Relative imports work with Astro's native asset pipeline; SVG/GIF files stay untouched.
+- **Remote images:** Dimensions are probed at build time only and are not transcoded.
+
 ## 📄 Customize the About page
 
 The About page content lives in `src/content/pages/about.md`. It is a content file and supports Markdown, HTML, and `<style>`. The `src/pages/about.astro` file applies the page layout and renders the content.

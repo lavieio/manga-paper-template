@@ -466,8 +466,12 @@
 .prose figure {
   margin: 26px 0;
 }
+.prose picture {
+  display: block;
+}
 .prose figure img,
-.prose p img {
+.prose p img,
+.prose picture img {
   display: block;
   max-width: 100%;
   height: auto;

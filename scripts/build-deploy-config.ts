@@ -8,10 +8,12 @@
  *
  * 挂在 `npm run build` 的 `astro build` 之后（Astro 会清空 dist/）。
  */
-import { existsSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import userConfig from "../manga-paper.config.ts";
 import { collectPostRedirects } from "../src/plugins/private-slugs.ts";
 import { resolveCommentsConfig } from "../src/utils/content/comments.ts";
+import { IMAGE_CACHE_DIR, IMAGE_MANIFEST_FILE } from "../src/utils/image/optimize.ts";
 import { loadEnvFiles } from "../src/utils/env/load-env.ts";
 import {
   buildHeaderRules,
@@ -66,9 +68,35 @@ if (redirects.length > 0) {
   rmSync(DIST_REDIRECTS, { force: true });
 }
 
+function syncOptimizedImages(): number {
+  const manifestPath = join(IMAGE_CACHE_DIR, IMAGE_MANIFEST_FILE);
+  if (!existsSync(manifestPath)) return 0;
+  let files: string[] = [];
+  try {
+    const parsed = JSON.parse(readFileSync(manifestPath, "utf8")) as unknown;
+    if (Array.isArray(parsed)) files = parsed.map(String);
+  } catch {
+    return 0;
+  }
+  if (files.length === 0) return 0;
+  const targetDir = join(DIST, "_images");
+  mkdirSync(targetDir, { recursive: true });
+  let copied = 0;
+  for (const name of files) {
+    const src = join(IMAGE_CACHE_DIR, name);
+    if (!existsSync(src)) continue;
+    copyFileSync(src, join(targetDir, name));
+    copied += 1;
+  }
+  return copied;
+}
+
+const copiedImages = syncOptimizedImages();
+
 console.log(
   `[deploy] 已生成 ${DIST_HEADERS}` +
     commentSummary +
     (gaMeasurementId ? `，CSP 已放行 GA4：${gaMeasurementId}` : "，未配置 GA4") +
+    (copiedImages > 0 ? `；已同步优化图片 ${copiedImages} 个` : "") +
     (redirects.length > 0 ? `；已生成 ${DIST_REDIRECTS}（${redirects.length} 条 301）` : ""),
 );
