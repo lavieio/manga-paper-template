@@ -7,6 +7,7 @@
  */
 import userConfig from "../manga-paper.config";
 import { resolveCategoryColors } from "./utils/content/category";
+import { resolvePostShareConfig, type ResolvedPostShareConfig } from "./utils/content/share";
 import { parseGaMeasurementId } from "./utils/env/analytics";
 import { isEnabledFlag } from "./utils/env/env-flag";
 import { resolveSiteConfig, type ResolvedSiteConfig } from "./utils/site/identity";
@@ -17,6 +18,9 @@ export const site: ResolvedSiteConfig = resolveSiteConfig(userConfig.site);
 
 /** 内容组织：列表分页篇数与首页「最近更新」条数 */
 export const posts = { ...userConfig.posts } as const;
+
+/** 文章分享按钮配置：默认启用全部原生渠道 */
+export const postShare: ResolvedPostShareConfig = resolvePostShareConfig(userConfig.posts.share);
 
 /** 分类贴纸色覆盖：未列出的分类由 categoryColor() 按名称稳定取色 */
 export const categoryColors = resolveCategoryColors(userConfig.categories?.colors);

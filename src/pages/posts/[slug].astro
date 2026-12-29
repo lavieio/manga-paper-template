@@ -7,8 +7,9 @@ import TableOfContents from "../../components/TableOfContents.astro";
 import BackToTop from "../../components/BackToTop.astro";
 import Comments from "../../components/Comments.astro";
 import PrivateUnlock from "../../components/PrivateUnlock.astro";
+import PostShare from "../../components/PostShare.astro";
 import SeriesNav from "../../components/SeriesNav.astro";
-import { site, categoryColors } from "../../config";
+import { site, categoryColors, postShare } from "../../config";
 import { encryptText, getPrivatePassword, type EncryptedPayload } from "../../utils/crypto/private-crypto";
 import {
   getPublishedPosts,
@@ -67,11 +68,12 @@ const shareImage = postShareImage(
   { siteUrl: Astro.site, siteName: site.name },
 );
 
+const canonicalUrl = new URL(postUrl(post), Astro.site).href;
 const jsonLd = privatePayload
   ? undefined
   : blogPostingJsonLd(
       {
-        url: new URL(postUrl(post), Astro.site).href,
+        url: canonicalUrl,
         title: post.data.title,
         description: post.data.description,
         published: post.data.date,
@@ -148,6 +150,17 @@ const jsonLd = privatePayload
           <Content />
         </article>
 
+        {
+          postShare.enabled && (
+            <PostShare
+              url={canonicalUrl}
+              title={post.data.title}
+              description={post.data.description}
+              channels={postShare.channels}
+            />
+          )
+        }
+
         {seriesContext && <SeriesNav context={seriesContext} />}
 
         <nav class="post-nav">
@@ -212,6 +225,8 @@ const jsonLd = privatePayload
 <script>
   import { initLightbox } from "../../scripts/lightbox";
   import { initCodeCopy } from "../../scripts/code-copy";
+  import { initPostShare } from "../../scripts/share";
   initLightbox();
   initCodeCopy();
+  initPostShare();
 </script>

@@ -70,6 +70,17 @@ export interface CategoryConfig {
   readonly colors?: Readonly<Record<string, StickerColor>>;
 }
 
+/** 文章分享渠道（全部走原生链接 / 浏览器 API，不引入第三方 SDK） */
+export type ShareChannel = "copy" | "x" | "weibo" | "native";
+
+/** 文章分享按钮配置 */
+export interface PostShareConfig {
+  /** 是否显示文章分享栏；默认 true */
+  readonly enabled?: boolean;
+  /** 显示的渠道及顺序；默认 ["copy", "x", "weibo", "native"] */
+  readonly channels?: readonly ShareChannel[];
+}
+
 export interface MangaPaperConfig {
   /** 站点身份与文案 */
   readonly site: SiteIdentityConfig;
@@ -81,6 +92,8 @@ export interface MangaPaperConfig {
     readonly perPage: number;
     /** 首页「最近更新」条数 */
     readonly recentCount: number;
+    /** 可选：文章分享按钮配置（默认启用全部原生渠道） */
+    readonly share?: PostShareConfig;
   };
   /**
    * 站点主人的入口列表，顺序即展示顺序。

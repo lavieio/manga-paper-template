@@ -20,7 +20,7 @@ MangaPaper 是一个漫画稿纸风格的开源博客模板。点阵纸背景、
 - **自托管字体**：使用 Maple Mono NF CN；构建时按站点内容生成字体子集，无需依赖第三方字体 CDN。
 - **完整的内容组织**：精选文章、分类索引、标签、系列 / 专栏、发现页、归档时间轴、草稿（开发环境可预览）与分页（每页默认 8 篇）。
 - **发现页与分类 / 系列索引**：`/explore/` 汇总分类、标签与系列入口，`/categories/` 按分类浏览全部文章，`/series/` 按系列浏览连载；文章列表只做全量分页，分类、标签与系列从发现页进入，主导航保持五个入口。
-- **阅读体验优化**：文章目录与滚动高亮、代码一键复制、PhotoSwipe 图片灯箱，以及构建期图片尺寸处理以减少布局偏移。
+- **阅读体验优化**：文章目录与滚动高亮、代码一键复制、原生文章分享按钮（复制链接 / X / 微博 / 系统分享）、PhotoSwipe 图片灯箱，以及构建期图片尺寸处理以减少布局偏移。
 - **静态全文搜索**：集成 Pagefind，构建时生成索引，支持中文检索。
 - **SEO 与分享**：生成 sitemap、RSS、robots.txt，并为公开文章生成 1200 × 630 OG 分享图；生产构建中草稿与私密文章不会进入公开索引或生成分享图，草稿在 `npm run dev` 下仍可预览。
 - **私密文章**：构建时使用 AES-256-GCM 加密，静态站点只发布密文；访客在 `/private` 页面输入密码后，由浏览器解密内容。
@@ -114,6 +114,7 @@ export default defineConfig({
   posts: {
     perPage: 8,       // 列表每页篇数
     recentCount: 3,   // 首页「最近更新」条数
+    // share: { enabled: true, channels: ["copy", "x", "weibo", "native"] }, // 可选：文章分享按钮
   },
   socials: [
     { label: "GitHub", url: "https://github.com/you/repo", icon: "github", primary: true },
@@ -133,6 +134,7 @@ export default defineConfig({
 | `site.footer` | `copyright` 支持 `{year}` 占位；`links[]` 放 ICP / 公安备案或自定义入口 |
 | `categories.colors` | 可选：分类贴纸色覆盖；未列出的分类按名称稳定取色 |
 | `posts.perPage` / `posts.recentCount` | 列表分页篇数 / 首页「最近更新」条数 |
+| `posts.share` | 可选：文章分享按钮配置（`enabled` 与 `channels`：`copy` / `x` / `weibo` / `native`） |
 | `socials[]` | 首页快捷入口，数组顺序即显示顺序；`primary: true` 用于突出主入口，最多设置一个 |
 
 `site.footer.copyright` 里的 `{year}` 会替换成站点时区下的当前年份；`site.footer.links` 适合放 ICP 备案、公安备案或其它页脚入口，内容为空时整行不渲染。

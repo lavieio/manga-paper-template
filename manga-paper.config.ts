@@ -53,6 +53,14 @@ export default defineConfig({
     perPage: 8,
     /** 首页「最近更新」条数 */
     recentCount: 3,
+    /**
+     * 可选：文章分享按钮配置（默认开启全部原生渠道）。
+     * 渠道可选："copy" / "x" / "weibo" / "native"。
+     */
+    // share: {
+    //   enabled: true,
+    //   channels: ["copy", "x", "weibo", "native"],
+    // },
   },
 
   /**
