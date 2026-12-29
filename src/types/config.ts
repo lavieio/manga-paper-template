@@ -136,6 +136,8 @@ export interface MangaPaperConfig {
     readonly share?: PostShareConfig;
     /** 可选：是否在公开文章末尾显示作者卡片；默认 true */
     readonly authorCard?: boolean;
+    /** 可选：正文外链是否新窗口打开并附加 rel="noopener noreferrer"；默认 true */
+    readonly externalLinksNewTab?: boolean;
   };
   /**
    * 站点主人的入口列表，顺序即展示顺序。
