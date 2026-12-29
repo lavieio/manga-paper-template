@@ -5,7 +5,7 @@
  */
 import Base from "../../../layouts/Base.astro";
 import ArticleList from "../../../components/ArticleList.astro";
-import { posts as postsConfig, site } from "../../../config";
+import { posts as postsConfig, site, ui } from "../../../config";
 import { getPublishedPosts, getCategory, categoryUrl } from "../../../utils/content/posts";
 import type { GetStaticPathsOptions } from "astro";
 
@@ -27,9 +27,9 @@ const feedHref = `${categoryUrl(name)}rss.xml`;
 ---
 
 <Base
-  title={`分类 · ${name}${page.currentPage === 1 ? "" : ` · 第 ${page.currentPage} 页`}`}
-  description={`分类「${name}」下的 ${page.total} 篇文章，按发布时间倒序。`}
-  extraFeeds={[{ title: `${site.name} · 分类：${name}`, href: feedHref }]}
+  title={ui.list.categoryTitle(name, page.currentPage)}
+  description={ui.list.categoryDesc(name, page.total)}
+  extraFeeds={[{ title: ui.list.feedCategoryTitle(site.name, name), href: feedHref }]}
 >
   <ArticleList
     heading={name}
@@ -37,7 +37,7 @@ const feedHref = `${categoryUrl(name)}rss.xml`;
     page={page}
     base={categoryUrl(name)}
     backHref="/categories/"
-    backLabel="← 全部分类"
+    backLabel={ui.list.backCategories}
     showPageNote
   />
 </Base>

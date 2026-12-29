@@ -165,7 +165,7 @@ The `{year}` placeholder in `site.footer.copyright` is replaced with the current
 
 Category sticker colors are chosen from an 8-color palette (`cyan` / `pink` / `yellow` / `blue` / `green` / `orange` / `violet` / `lime`) by a stable hash of the category name. The same category gets the same color on every build; it is not random. `categories.colors` is only needed when you want to pin a specific color; new categories get a color automatically.
 
-> `site.lang` only affects language metadata such as `<html lang>`, share-card locale, RSS and JSON-LD; it does not translate UI copy.
+> `site.lang` sets `<html lang>`, share-card locale, RSS, and JSON-LD language metadata, and automatically switches UI copy and OG card labels between Chinese and English (`en` / `en-*` selects English; others default to Chinese).
 >
 > `site.timeZone` only affects displayed dates and the footer year. The `date` / `updated` injection hook runs independently and always uses `Asia/Shanghai`.
 

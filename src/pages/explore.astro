@@ -2,7 +2,7 @@
 import "../styles/taxonomy.css";
 import "../styles/explore.css";
 import Base from "../layouts/Base.astro";
-import { categoryColors } from "../config";
+import { categoryColors, ui } from "../config";
 import { categoryColor } from "../utils/content/category";
 import { getPublishedPosts } from "../utils/content/posts";
 import { summarizeCategories, summarizeTags } from "../utils/content/taxonomy";
@@ -21,33 +21,31 @@ const hiddenSeries = seriesList.length - previewSeries.length;
 ---
 
 <Base
-  title="发现"
-  description={`按分类、标签和系列浏览 ${posts.length} 篇文章——分类是书架，标签是索引，系列是连载。`}
+  title={ui.taxonomy.exploreTitle}
+  description={ui.taxonomy.exploreDesc(posts.length)}
 >
   <div class="browse-head">
     <div class="browse-kicker">
       <span class="sticker red">// EXPLORE</span>
       <span class="rule"></span>
     </div>
-    <h1>发现</h1>
-    <p class="browse-sub">
-      这里只是入口。分类是书架，标签是随手贴上的索引，系列是成套的连载；点进任意一栏看完整列表。
-    </p>
+    <h1>{ui.taxonomy.exploreTitle}</h1>
+    <p class="browse-sub">{ui.taxonomy.exploreSub}</p>
     <div class="browse-meta">
-      <span><b>{categories.length}</b> 个分类</span>
-      <span><b>{tags.length}</b> 枚标签</span>
-      <span><b>{seriesList.length}</b> 个系列</span>
-      <span><b>{posts.length}</b> 篇文章</span>
+      <span><b>{categories.length}</b> {ui.common.statCategories}</span>
+      <span><b>{tags.length}</b> {ui.common.statTags}</span>
+      <span><b>{seriesList.length}</b> {ui.common.statSeries}</span>
+      <span><b>{posts.length}</b> {ui.common.statPosts}</span>
     </div>
   </div>
 
-  <section class="explore-list" aria-label="主题索引">
+  <section class="explore-list" aria-label={ui.taxonomy.topicIndexAria}>
     <a class="explore-row" href="/categories/">
       <div class="explore-num">01</div>
       <div class="explore-body">
         <div class="explore-head">
-          <span class="sticker yellow">分类 / CATEGORIES</span>
-          <span class="explore-count">{categories.length} 个分类 · {posts.length} 篇文章</span>
+          <span class="sticker yellow">{ui.taxonomy.exploreCategories}</span>
+          <span class="explore-count">{ui.taxonomy.exploreCategoriesMeta(categories.length, posts.length)}</span>
         </div>
         <div class="explore-preview">
           {
@@ -60,8 +58,8 @@ const hiddenSeries = seriesList.length - previewSeries.length;
               </span>
             ))
           }
-          {hiddenCategories > 0 && <span class="mini-cat more">还有 {hiddenCategories} 个 →</span>}
-          {categories.length === 0 && <span class="mini-tag">暂无分类</span>}
+          {hiddenCategories > 0 && <span class="mini-cat more">{ui.taxonomy.moreCount(hiddenCategories)}</span>}
+          {categories.length === 0 && <span class="mini-tag">{ui.taxonomy.emptyCategories}</span>}
         </div>
       </div>
       <span class="explore-arrow" aria-hidden="true">→</span>
@@ -71,8 +69,8 @@ const hiddenSeries = seriesList.length - previewSeries.length;
       <div class="explore-num">02</div>
       <div class="explore-body">
         <div class="explore-head">
-          <span class="sticker cyan">标签 / TAGS</span>
-          <span class="explore-count">{tags.length} 枚标签</span>
+          <span class="sticker cyan">{ui.taxonomy.exploreTags}</span>
+          <span class="explore-count">{ui.taxonomy.exploreTagsMeta(tags.length)}</span>
         </div>
         <div class="explore-preview">
           {
@@ -82,8 +80,8 @@ const hiddenSeries = seriesList.length - previewSeries.length;
               </span>
             ))
           }
-          {hiddenTags > 0 && <span class="mini-tag more">全部 {tags.length} 枚 →</span>}
-          {tags.length === 0 && <span class="mini-tag">暂无标签</span>}
+          {hiddenTags > 0 && <span class="mini-tag more">{ui.taxonomy.allTagsCount(tags.length)}</span>}
+          {tags.length === 0 && <span class="mini-tag">{ui.taxonomy.emptyTags}</span>}
         </div>
       </div>
       <span class="explore-arrow" aria-hidden="true">→</span>
@@ -93,8 +91,8 @@ const hiddenSeries = seriesList.length - previewSeries.length;
       <div class="explore-num">03</div>
       <div class="explore-body">
         <div class="explore-head">
-          <span class="sticker pink">系列 / SERIES</span>
-          <span class="explore-count">{seriesList.length} 个系列</span>
+          <span class="sticker pink">{ui.taxonomy.exploreSeries}</span>
+          <span class="explore-count">{ui.taxonomy.exploreSeriesMeta(seriesList.length)}</span>
         </div>
         <div class="explore-preview">
           {
@@ -107,8 +105,8 @@ const hiddenSeries = seriesList.length - previewSeries.length;
               </span>
             ))
           }
-          {hiddenSeries > 0 && <span class="mini-cat more">还有 {hiddenSeries} 个 →</span>}
-          {seriesList.length === 0 && <span class="mini-tag">暂无系列</span>}
+          {hiddenSeries > 0 && <span class="mini-cat more">{ui.taxonomy.moreCount(hiddenSeries)}</span>}
+          {seriesList.length === 0 && <span class="mini-tag">{ui.taxonomy.emptySeries}</span>}
         </div>
       </div>
       <span class="explore-arrow" aria-hidden="true">→</span>
@@ -116,10 +114,10 @@ const hiddenSeries = seriesList.length - previewSeries.length;
   </section>
 
   <div class="explore-outro">
-    <p>不知道从哪读起？<br />先看全部文章，或者让 RSS 把新文章送到你面前。</p>
+    <p>{ui.taxonomy.exploreOutro}<br />{ui.taxonomy.exploreOutroLine2}</p>
     <div class="explore-actions">
-      <a class="explore-btn" href="/posts/">全部文章 →</a>
-      <a class="explore-btn ghost" href="/rss.xml">订阅 RSS</a>
+      <a class="explore-btn" href="/posts/">{ui.list.allPosts} →</a>
+      <a class="explore-btn ghost" href="/rss.xml">{ui.taxonomy.subscribeRss}</a>
     </div>
   </div>
 </Base>

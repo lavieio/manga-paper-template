@@ -6,18 +6,18 @@
  */
 import Remark42 from "./Remark42.astro";
 import Giscus from "./Giscus.astro";
-import { comments } from "../config";
+import { comments, ui, uiLocale } from "../config";
 ---
 
 {
   comments.provider !== "none" && (
     <section class="comments" data-pagefind-ignore>
       <div class="sec-head">
-        <span class="sticker pink">评论</span>
+        <span class="sticker pink">{ui.post.commentsHeading}</span>
         <span class="rule" />
       </div>
       {comments.provider === "remark42" && (
-        <Remark42 host={comments.host} siteId={comments.siteId} />
+        <Remark42 host={comments.host} siteId={comments.siteId} locale={uiLocale} />
       )}
       {comments.provider === "giscus" && <Giscus config={comments.config} />}
     </section>

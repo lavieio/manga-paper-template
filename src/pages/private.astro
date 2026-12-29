@@ -6,7 +6,7 @@
  */
 import "../styles/private.css";
 import Base from "../layouts/Base.astro";
-import { categoryColors } from "../config";
+import { categoryColors, ui } from "../config";
 import { categoryColor, type StickerColor } from "../utils/content/category";
 import { getPrivatePosts, getPostSlug, getCategory } from "../utils/content/posts";
 import { estimateReadTime } from "../utils/content/readtime";
@@ -49,24 +49,24 @@ if (posts.length > 0) {
 }
 ---
 
-<Base title="私密文章" noindex unlockCheck>
+<Base title={ui.privatePage.title} noindex unlockCheck>
   <div class="page-head">
-    <h1>私密文章</h1>
+    <h1>{ui.privatePage.heading}</h1>
     {/* 计数来自密文，解锁后才显示 */}
     <span class="count" data-private-count hidden></span>
   </div>
 
   {
     posts.length === 0 ? (
-      <p class="empty">暂无私密文章。</p>
+      <p class="empty">{ui.privatePage.empty}</p>
     ) : (
       <>
         <div data-private-gate>
           <div class="seal-box" data-seal-box>
-            <p>这里收着没公开的文章。输入访问密码查看列表——解密在浏览器本地完成。</p>
+            <p>{ui.privatePage.gatePrompt}</p>
             <div class="row">
-              <input type="password" placeholder="输入密码…" aria-label="访问密码" data-gate-input />
-              <button class="gate-btn" type="button" data-gate-submit>解锁 →</button>
+              <input type="password" placeholder={ui.privatePage.passwordPlaceholder} aria-label={ui.privatePage.passwordAria} data-gate-input />
+              <button class="gate-btn" type="button" data-gate-submit>{ui.privatePage.unlockBtn}</button>
             </div>
             <p class="hint" data-gate-hint></p>
           </div>

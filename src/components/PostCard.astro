@@ -1,7 +1,7 @@
 ---
 import type { DatedPost } from "../utils/content/posts";
 import { getCategory, getSeries, postUrl } from "../utils/content/posts";
-import { categoryColors } from "../config";
+import { categoryColors, ui } from "../config";
 import { categoryColor } from "../utils/content/category";
 import { estimateReadTime } from "../utils/content/readtime";
 import { formatDate } from "../utils/content/format";
@@ -21,16 +21,16 @@ const href = postUrl(post);
 <a class="card" href={href}>
   <div class="top">
     <span class={`sticker ${categoryStickerColor}`}>{category}</span>
-    {series && <span class="series-pill">系列 · {series}</span>}
-    {post.data.draft && <span class="sticker red">草稿</span>}
-    {post.data.featured && <span class="sticker red">精选</span>}
+    {series && <span class="series-pill">{ui.common.seriesPrefix(series)}</span>}
+    {post.data.draft && <span class="sticker red">{ui.common.draftBadge}</span>}
+    {post.data.featured && <span class="sticker red">{ui.home.featuredShort}</span>}
   </div>
   <h2>{post.data.title}</h2>
   <p class="excerpt">{post.data.description}</p>
   <div class="foot">
     <span>{formatDate(post.data.date)}</span>
-    {post.data.updated && <span>更新于 {formatDate(post.data.updated)}</span>}
-    <span>{minutes} 分钟</span>
-    <span class="open">阅读 →</span>
+    {post.data.updated && <span>{ui.home.updatedAt(formatDate(post.data.updated))}</span>}
+    <span>{ui.home.readMinutes(minutes)}</span>
+    <span class="open">{ui.home.readMore}</span>
   </div>
 </a>

@@ -4,6 +4,7 @@
  * 位于文末尾注卡之后、上下篇导航之前，默认收起为单行；
  * 点击可展开系列全部篇目并跳转系列总览页。上下篇切换由 `.post-nav` 统一承载。
  */
+import { ui } from "../config";
 import { postUrl, seriesUrl } from "../utils/content/posts";
 import type { SeriesContext } from "../utils/content/series";
 
@@ -17,10 +18,10 @@ const seriesHref = seriesUrl(context.name);
 
 <details class="series-inline">
   <summary class="series-inline-sum">
-    <span class="sticker pink">系列</span>
+    <span class="sticker pink">{ui.post.seriesTag}</span>
     <span class="series-inline-name">{context.name}</span>
-    <span class="series-inline-progress">第 {context.index + 1} / {context.total} 篇</span>
-    <span class="series-inline-toggle" aria-hidden="true">目录 <span class="caret">▾</span></span>
+    <span class="series-inline-progress">{ui.post.seriesProgress(context.index + 1, context.total)}</span>
+    <span class="series-inline-toggle" aria-hidden="true">{ui.post.seriesCatalog} <span class="caret">▾</span></span>
   </summary>
   <div class="series-inline-body">
     <ol class="series-inline-list">
@@ -41,7 +42,7 @@ const seriesHref = seriesUrl(context.name);
       }
     </ol>
     <a class="series-inline-all" href={seriesHref}>
-      查看系列全部 {context.total} 篇 →
+      {ui.post.seriesViewAll(context.total)}
     </a>
   </div>
 </details>

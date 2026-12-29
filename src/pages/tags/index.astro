@@ -1,4 +1,5 @@
 ---
+import { ui } from "../../config";
 import Base from "../../layouts/Base.astro";
 import { getPublishedPosts, tagUrl } from "../../utils/content/posts";
 import { summarizeTags } from "../../utils/content/taxonomy";
@@ -15,12 +16,12 @@ function sizeClass(count: number): string {
 ---
 
 <Base
-  title="标签"
-  description={`全部 ${tags.length} 枚标签，按标签翻文章——字号越大文章越多。`}
+  title={ui.taxonomy.tagsTitle}
+  description={ui.taxonomy.tagsDesc(tags.length)}
 >
   <div class="page-head">
-    <h1>标签</h1>
-    <p class="sub">按话题翻翻——字号越大文章越多</p>
+    <h1>{ui.taxonomy.tagsTitle}</h1>
+    <p class="sub">{ui.taxonomy.tagsSub}</p>
   </div>
 
   <div class="cloud">

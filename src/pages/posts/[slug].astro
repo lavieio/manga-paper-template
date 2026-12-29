@@ -11,7 +11,7 @@ import Comments from "../../components/Comments.astro";
 import PrivateUnlock from "../../components/PrivateUnlock.astro";
 import PostFooterCard from "../../components/PostFooterCard.astro";
 import SeriesNav from "../../components/SeriesNav.astro";
-import { site, categoryColors, postShare, showAuthorCard } from "../../config";
+import { site, ui, categoryColors, postShare, showAuthorCard } from "../../config";
 import { encryptText, getPrivatePassword, type EncryptedPayload } from "../../utils/crypto/private-crypto";
 import {
   getPublishedPosts,
@@ -69,7 +69,7 @@ if (post.data.private) {
 // 分享图：私密文章的标题不能进图，postShareImage() 会回落站点默认卡片
 const shareImage = postShareImage(
   { slug: getPostSlug(post), title: post.data.title, cover: post.data.cover, isPrivate: !!privatePayload },
-  { siteUrl: Astro.site, siteName: site.name },
+  { siteUrl: Astro.site, siteName: site.name, lang: site.lang },
 );
 
 const canonicalUrl = new URL(postUrl(post), Astro.site).href;
@@ -83,21 +83,21 @@ interface NavLinkItem {
 const useSeriesNav = Boolean(seriesContext && seriesContext.total > 1);
 const navPrev: NavLinkItem | null = useSeriesNav && seriesContext
   ? seriesContext.prev
-    ? { href: postUrl(seriesContext.prev), label: "← 系列上一篇", title: seriesContext.prev.data.title }
+    ? { href: postUrl(seriesContext.prev), label: ui.post.seriesPrev, title: seriesContext.prev.data.title }
     : null
   : prev
-    ? { href: postUrl(prev), label: "← 上一篇", title: prev.data.title }
+    ? { href: postUrl(prev), label: ui.post.prevPost, title: prev.data.title }
     : null;
 const navNext: NavLinkItem | null = useSeriesNav && seriesContext
   ? seriesContext.next
-    ? { href: postUrl(seriesContext.next), label: "系列下一篇 →", title: seriesContext.next.data.title }
+    ? { href: postUrl(seriesContext.next), label: ui.post.seriesNext, title: seriesContext.next.data.title }
     : {
         href: seriesUrl(seriesContext.name),
-        label: "系列目录 →",
-        title: `查看「${seriesContext.name}」全部 ${seriesContext.total} 篇`,
+        label: ui.post.seriesAllLabel,
+        title: ui.post.seriesAllTitle(seriesContext.name, seriesContext.total),
       }
   : next
-    ? { href: postUrl(next), label: "下一篇 →", title: next.data.title }
+    ? { href: postUrl(next), label: ui.post.nextPost, title: next.data.title }
     : null;
 
 const jsonLdSite = siteFacts(site, Astro.site);
@@ -139,8 +139,8 @@ const jsonLd = isPublicPost
 ---
 
 <Base
-  title={privatePayload ? "私密文章" : post.data.title}
-  description={privatePayload ? "这篇内容已加密" : post.data.description}
+  title={privatePayload ? ui.post.privateTitle : post.data.title}
+  description={privatePayload ? ui.post.privateDesc : post.data.description}
   noindex={!!privatePayload || post.data.draft}
   unlockCheck={!!privatePayload}
   searchable={isPublicPost}
@@ -153,8 +153,8 @@ const jsonLd = isPublicPost
   <ReadingProgress />
   {import.meta.env.DEV && post.data.draft && (
     <div class="draft-banner">
-      <b>草稿预览</b>
-      <span>这篇内容只在开发环境可见，生产构建不会包含。</span>
+      <b>{ui.post.draftBannerTitle}</b>
+      <span>{ui.post.draftBannerBody}</span>
     </div>
   )}
   {
@@ -162,7 +162,7 @@ const jsonLd = isPublicPost
       <>
         {/* 正文是密文、标题按设计不进明文（verify 有「私密文章零明文」断言），
             所以这里的 h1 只能是通用标签——不能写 post.data.title */}
-        <h1 class="sr-only">私密文章</h1>
+        <h1 class="sr-only">{ui.post.privateTitle}</h1>
         <article class="prose" data-private-article data-pagefind-ignore hidden />
         <PrivateUnlock payload={privatePayload} />
         <TableOfContents headings={[]} defer />
@@ -172,14 +172,14 @@ const jsonLd = isPublicPost
       <>
         <div class="post-head">
           <div class="stickers">
-            {post.data.draft && <span class="sticker red">草稿</span>}
+            {post.data.draft && <span class="sticker red">{ui.common.draftBadge}</span>}
             <a class={`sticker ${categoryStickerColor}`} href={categoryUrl(category)}>
               {category}
             </a>
             {
               seriesContext && (
                 <a class="sticker pink" href={seriesUrl(seriesContext.name)}>
-                  系列 · {seriesContext.name}
+                  {ui.common.seriesPrefix(seriesContext.name)}
                 </a>
               )
             }
@@ -193,9 +193,9 @@ const jsonLd = isPublicPost
           </div>
           <h1 class="post-title">{post.data.title}</h1>
           <div class="post-meta">
-            <span>发布 <b>{formatDate(post.data.date)}</b></span>
-            {post.data.updated && <span>更新 <b>{formatDate(post.data.updated)}</b></span>}
-            <span>约 <b>{minutes} 分钟</b></span>
+            <span>{ui.post.published} <b>{formatDate(post.data.date)}</b></span>
+            {post.data.updated && <span>{ui.post.updated} <b>{formatDate(post.data.updated)}</b></span>}
+            <span><b>{ui.post.readTime(minutes)}</b></span>
           </div>
         </div>
 

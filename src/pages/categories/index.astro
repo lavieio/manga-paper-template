@@ -1,7 +1,7 @@
 ---
 import "../../styles/taxonomy.css";
 import Base from "../../layouts/Base.astro";
-import { categoryColors } from "../../config";
+import { categoryColors, ui } from "../../config";
 import { categoryColor } from "../../utils/content/category";
 import { categoryUrl, getPublishedPosts } from "../../utils/content/posts";
 import { summarizeCategories } from "../../utils/content/taxonomy";
@@ -11,37 +11,37 @@ const categories = summarizeCategories(posts);
 ---
 
 <Base
-  title="分类"
-  description={`全部 ${categories.length} 个分类，共 ${posts.length} 篇文章——按文件夹翻文章。`}
+  title={ui.taxonomy.categoriesTitle}
+  description={ui.taxonomy.categoriesDesc(categories.length, posts.length)}
 >
   <div class="browse-head">
     <div class="browse-kicker">
       <span class="sticker yellow">// CATEGORIES</span>
       <span class="rule"></span>
     </div>
-    <h1>分类</h1>
-    <p class="browse-sub">按文件夹翻文章——分类由文章所在目录决定，点进去看该分类下的全部文章。</p>
+    <h1>{ui.taxonomy.categoriesTitle}</h1>
+    <p class="browse-sub">{ui.taxonomy.categoriesSub}</p>
     <div class="browse-meta">
-      <span><b>{categories.length}</b> 个分类</span>
-      <span><b>{posts.length}</b> 篇文章</span>
+      <span><b>{categories.length}</b> {ui.common.statCategories}</span>
+      <span><b>{posts.length}</b> {ui.common.statPosts}</span>
     </div>
   </div>
 
   {
     categories.length === 0 ? (
-      <p class="empty">还没有文章。</p>
+      <p class="empty">{ui.taxonomy.emptyPosts}</p>
     ) : (
-      <section class="category-grid" aria-label="全部分类">
+      <section class="category-grid" aria-label={ui.taxonomy.categoriesAria}>
         {categories.map(({ name, count, latest }) => (
           <a class="category-card" href={categoryUrl(name)}>
             <div class="top">
               <span class={`sticker ${categoryColor(name, categoryColors)}`}>{name}</span>
-              <span class="count">{count} 篇</span>
+              <span class="count">{ui.list.postCount(count)}</span>
             </div>
             <p class="latest">
-              最近：<b>{latest.data.title}</b>
+              {ui.taxonomy.categoryLatest}<b>{latest.data.title}</b>
             </p>
-            <span class="open">查看分类 →</span>
+            <span class="open">{ui.taxonomy.categoryOpen}</span>
           </a>
         ))}
       </section>

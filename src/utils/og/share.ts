@@ -13,6 +13,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { OG_HEIGHT, OG_WIDTH } from "./size.ts";
+import { getMessages } from "../i18n/messages.ts";
 
 export interface ShareImage {
   /** 绝对地址（http/https） */
@@ -27,6 +28,7 @@ export interface ShareImage {
 export interface ShareSite {
   readonly siteUrl: URL | undefined;
   readonly siteName: string;
+  readonly lang?: string;
 }
 
 /** 文章侧字段：调用方负责归一（slug 由 getPostSlug() 给） */
@@ -43,7 +45,7 @@ export function siteShareImage(site: ShareSite): ShareImage {
     url: new URL("/og/default.png", requireSite(site.siteUrl)).href,
     width: OG_WIDTH,
     height: OG_HEIGHT,
-    alt: `${site.siteName} 站点卡片`,
+    alt: getMessages(site.lang).og.siteCardAlt(site.siteName),
   };
 }
 

@@ -4,6 +4,7 @@
  *
  * 分类页 / 标签页只多一个返回链接；`/posts/` 不传 back，保持为纯全量分页。
  */
+import { ui } from "../config";
 import PostCard from "./PostCard.astro";
 import Pagination from "./Pagination.astro";
 import type { Page } from "astro";
@@ -29,9 +30,9 @@ const { heading, count, page, base, backHref, backLabel, showPageNote = false } 
 
 <div class="list-head">
   <h1>{heading}</h1>
-  <span class="sticker yellow">{count} 篇</span>
+  <span class="sticker yellow">{ui.list.postCount(count)}</span>
   {showPageNote && page.lastPage > 1 && (
-    <span class="page-note">第 {page.currentPage} / {page.lastPage} 页</span>
+    <span class="page-note">{ui.list.pageNote(page.currentPage, page.lastPage)}</span>
   )}
   {backHref && backLabel && <a class="back" href={backHref}>{backLabel}</a>}
 </div>

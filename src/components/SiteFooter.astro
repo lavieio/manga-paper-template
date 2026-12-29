@@ -1,6 +1,6 @@
 ---
 import SocialIcon from "./SocialIcon.astro";
-import { site } from "../config";
+import { site, ui } from "../config";
 import { getYear } from "../utils/content/format";
 
 // 构建期年份：按站点时区取，静态产物自带正确年份；跨年后由页尾内联脚本按 site.timeZone 修正
@@ -25,12 +25,12 @@ const copyrightParts = site.footer.copyright.split("{year}");
 
     <span class="meta">
       {/* RSS 与私密文章都是站点自带入口（不属「站点主人的社交账号」，不进 socials） */}
-      <a class="feed-link" href="/rss.xml" title="订阅本站更新（RSS）">
+      <a class="feed-link" href="/rss.xml" title={ui.common.rssTitle}>
         <SocialIcon icon={{ kind: "builtin", name: "rss" }} size={10} />
-        RSS
+        {ui.common.rssLabel}
       </a>
 
-      <a class="private-link" href="/private/" title="本站私密文章（需密码）">
+      <a class="private-link" href="/private/" title={ui.common.privateLinkTitle}>
         <svg class="seal-mark" viewBox="0 0 16 16" width="11" height="11" aria-hidden="true">
           <rect
             x="1.6"
@@ -42,7 +42,7 @@ const copyrightParts = site.footer.copyright.split("{year}");
             stroke-width="2.6"
           />
         </svg>
-        私密文章
+        {ui.common.privateLink}
       </a>
     </span>
   </div>
