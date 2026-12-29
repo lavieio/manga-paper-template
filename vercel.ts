@@ -13,11 +13,19 @@
  * 刻意不装 `@vercel/config`：这里只用 config 的原始形状（与 `vercel.json` 同构），
  * 装了只是编辑器里多一层类型提示。
  */
+import userConfig from "./manga-paper.config.ts";
+import { resolveCommentsConfig } from "./src/utils/content/comments.ts";
 import { buildHeaderRules, toVercelHeaders } from "./src/utils/deploy/deploy-policy.ts";
 import { loadEnvFiles } from "./src/utils/env/load-env.ts";
 
 // Vercel 构建时环境变量已经注入（优先级更高），这里负责本机 / 其他 CI 退回读 .env
 loadEnvFiles();
+
+const comments = resolveCommentsConfig(userConfig.comments, {
+  remark42Host: process.env.PUBLIC_REMARK42_HOST,
+  remark42SiteId: process.env.PUBLIC_REMARK42_SITE_ID,
+  defaultLang: userConfig.site.lang,
+});
 
 export const config = {
   // 把部署设置写死，免得依赖面板里点的 preset；本文件即唯一来源
@@ -32,7 +40,8 @@ export const config = {
   trailingSlash: true,
   headers: toVercelHeaders(
     buildHeaderRules({
-      remark42Host: process.env.PUBLIC_REMARK42_HOST,
+      remark42Host: comments.provider === "remark42" ? comments.host : undefined,
+      giscusEnabled: comments.provider === "giscus",
       gaMeasurementId: process.env.PUBLIC_GA_MEASUREMENT_ID,
     }),
   ),

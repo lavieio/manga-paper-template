@@ -7,7 +7,7 @@
  *
  * 字段说明见 `src/types/config.ts`；这里只写值。
  */
-import { defineConfig } from "./src/types/config";
+import { defineConfig } from "./src/types/config.ts";
 
 export default defineConfig({
   site: {
@@ -87,4 +87,24 @@ export default defineConfig({
     { label: "邮箱",    url: "mailto:yww130825@gmail.com", icon: "mail" },
     { label: "X", url: "https://x.com/lavie2048", icon: "x" }
   ],
+
+  /**
+   * 可选：评论系统配置（单选一个 provider："none" / "remark42" / "giscus"）。
+   * - 留空时：若 `.env` 同时配置了 PUBLIC_REMARK42_HOST 与 PUBLIC_REMARK42_SITE_ID，会自动启用 remark42；
+   * - 切换 Giscus：取消下方注释并填入 https://giscus.app 生成的公开参数。
+   */
+  // comments: {
+  //   provider: "giscus",
+  //   giscus: {
+  //     repo: "owner/repo",
+  //     repoId: "R_kgDO...",
+  //     category: "Announcements",
+  //     categoryId: "DIC_kwDO...",
+  //     mapping: "pathname",
+  //     strict: false,
+  //     reactionsEnabled: true,
+  //     inputPosition: "top",
+  //     // lang: "zh-CN", // 缺省跟随 site.lang
+  //   },
+  // },
 });

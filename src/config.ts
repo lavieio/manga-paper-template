@@ -7,6 +7,7 @@
  */
 import userConfig from "../manga-paper.config";
 import { resolveCategoryColors } from "./utils/content/category";
+import { resolveCommentsConfig, type ResolvedCommentsConfig } from "./utils/content/comments";
 import { resolvePostShareConfig, type ResolvedPostShareConfig } from "./utils/content/share";
 import { parseGaMeasurementId } from "./utils/env/analytics";
 import { isEnabledFlag } from "./utils/env/env-flag";
@@ -38,15 +39,23 @@ export const categoryColors = resolveCategoryColors(userConfig.categories?.color
 export const homeSocials = resolveSocials([...userConfig.socials, RSS_SOCIAL]);
 
 /**
- * remark42 评论：全部从 env 读取，不设硬编码占位。
- * 未配置时整个评论区不渲染（而非显示空壳）。
+ * 评论系统：单选一个 provider（none / remark42 / giscus）。
+ * 缺省时若 env 配齐 PUBLIC_REMARK42_HOST 与 PUBLIC_REMARK42_SITE_ID，会自动启用 remark42。
  */
-export const remark42 = {
-  host: import.meta.env.PUBLIC_REMARK42_HOST as string | undefined,
-  siteId: import.meta.env.PUBLIC_REMARK42_SITE_ID as string | undefined,
-} as const;
+export const comments: ResolvedCommentsConfig = resolveCommentsConfig(userConfig.comments, {
+  remark42Host: import.meta.env.PUBLIC_REMARK42_HOST as string | undefined,
+  remark42SiteId: import.meta.env.PUBLIC_REMARK42_SITE_ID as string | undefined,
+  defaultLang: site.lang,
+});
 
-export const isRemark42Enabled = Boolean(remark42.host && remark42.siteId);
+export const isCommentsEnabled = comments.provider !== "none";
+
+export const remark42 =
+  comments.provider === "remark42"
+    ? { host: comments.host, siteId: comments.siteId }
+    : { host: undefined, siteId: undefined };
+
+export const isRemark42Enabled = comments.provider === "remark42";
 
 /**
  * 访问统计（GA4）与搜索引擎验证（GSC）：全部从 env 读取，不设硬编码占位。
