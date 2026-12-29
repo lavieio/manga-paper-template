@@ -5,6 +5,7 @@ import { createContentContainer } from "../../utils/content/container";
 import Base from "../../layouts/Base.astro";
 import TableOfContents from "../../components/TableOfContents.astro";
 import BackToTop from "../../components/BackToTop.astro";
+import MathStyles from "../../components/MathStyles.astro";
 import Comments from "../../components/Comments.astro";
 import PrivateUnlock from "../../components/PrivateUnlock.astro";
 import PostFooterCard from "../../components/PostFooterCard.astro";
@@ -23,6 +24,7 @@ import {
 import { getSeriesContext } from "../../utils/content/series";
 import { categoryColor } from "../../utils/content/category";
 import { countWords, estimateReadTime } from "../../utils/content/readtime";
+import { hasMathSyntax } from "../../utils/content/math";
 import { formatDate } from "../../utils/content/format";
 import { blogPostingJsonLd, breadcrumbJsonLd, siteFacts } from "../../utils/content/structured-data";
 import { postShareImage } from "../../utils/og/share";
@@ -52,6 +54,7 @@ const { Content, headings } = await render(post);
 const category = getCategory(post);
 const categoryStickerColor = categoryColor(category, categoryColors);
 const minutes = estimateReadTime(post.body ?? "");
+const needsMathStyles = hasMathSyntax(post.body ?? "");
 
 // 私密文章：构建期加密正文——同一条渲染管线，只存密文
 let privatePayload: EncryptedPayload | null = null;
@@ -145,6 +148,7 @@ const jsonLd = isPublicPost
   shareType="article"
   articleMeta={articleMeta}
 >
+  {needsMathStyles && <MathStyles />}
   {import.meta.env.DEV && post.data.draft && (
     <div class="draft-banner">
       <b>草稿预览</b>
@@ -281,8 +285,10 @@ const jsonLd = isPublicPost
   import { initCodeCopy } from "../../scripts/code-copy";
   import { initPostShare } from "../../scripts/share";
   import { initHeadingAnchors } from "../../scripts/heading-anchors";
+  import { initMermaid } from "../../scripts/mermaid";
   initLightbox();
   initCodeCopy();
   initPostShare();
   initHeadingAnchors();
+  initMermaid();
 </script>

@@ -254,6 +254,11 @@ GitHub-style callouts (`NOTE` / `TIP` / `IMPORTANT` / `WARNING` / `CAUTION` / `D
 > Nested **lists**, inline code, and fenced code blocks work inside callouts.
 ```
 
+### Math formulas and Mermaid diagrams
+
+- **Math (KaTeX):** Supports inline `$E=mc^2$` and block `$$...$$` formulas. Styles are loaded only on posts containing math.
+- **Mermaid diagrams:** Use ```` ```mermaid ```` fenced blocks. Diagrams are lazy-loaded client-side, follow the light/dark theme, and fall back to source code if JS fails.
+
 ## 📄 Customize the About page
 
 The About page content lives in `src/content/pages/about.md`. It is a content file and supports Markdown, HTML, and `<style>`. The `src/pages/about.astro` file applies the page layout and renders the content.

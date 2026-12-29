@@ -2,6 +2,8 @@ import { defineConfig } from "astro/config";
 import { rehypeHeadingIds, unified } from "@astrojs/markdown-remark";
 import sitemap from "@astrojs/sitemap";
 import mdx from "@astrojs/mdx";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 import rehypeImageSize from "./src/plugins/rehype-image-size.ts";
 import rehypeCodeCopy from "./src/plugins/rehype-code-copy.ts";
 import rehypeTableHeaders from "./src/plugins/rehype-table-headers.ts";
@@ -9,6 +11,7 @@ import rehypeTableScroll from "./src/plugins/rehype-table-scroll.ts";
 import rehypeHeadingAnchors from "./src/plugins/rehype-heading-anchors.ts";
 import rehypeExternalLinks from "./src/plugins/rehype-external-links.ts";
 import rehypeAdmonitions from "./src/plugins/rehype-admonitions.ts";
+import rehypeMermaid from "./src/plugins/rehype-mermaid.ts";
 import { createCodeEnhancementTransformer } from "./src/plugins/shiki-code-enhancements.ts";
 import userConfig from "./manga-paper.config.ts";
 import { collectHiddenSlugs, collectPostLastmod } from "./src/plugins/private-slugs.ts";
@@ -74,12 +77,19 @@ export default defineConfig({
     inlineStylesheets: "always",
   },
   markdown: {
+    syntaxHighlight: {
+      type: "shiki",
+      excludeLangs: ["mermaid"],
+    },
     // Astro 7 默认 Sätteri；rehype 插件需声明 unified 处理器（官方回退路径）
     processor: unified({
+      remarkPlugins: [remarkMath],
       rehypePlugins: [
         rehypeImageSize,
         rehypeAdmonitions,
+        rehypeMermaid,
         rehypeCodeCopy,
+        [rehypeKatex, { throwOnError: false, strict: "ignore" }],
         rehypeTableHeaders,
         rehypeTableScroll,
         rehypeHeadingIds,

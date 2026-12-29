@@ -100,6 +100,9 @@ const payloadJson = JSON.stringify(Astro.props.payload);
         .querySelectorAll<HTMLElement>("[data-toc-shell], .toc-fab, .toc-popover")
         .forEach((el) => el.classList.add("unlocked"));
       buildToc(article);
+      document.dispatchEvent(
+        new CustomEvent("mangapaper:private-unlocked", { detail: { article } }),
+      );
     };
 
     const busy = (on: boolean) => {

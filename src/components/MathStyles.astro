@@ -1,0 +1,9 @@
+---
+/**
+ * KaTeX 样式按需挂载组件：
+ * 使用 `?url` 以避免 Astro 把 CSS 静态内联进所有文章页（普通文章零额外 CSS / 字体请求）。
+ */
+import katexCssUrl from "katex/dist/katex.min.css?url";
+---
+
+<link rel="stylesheet" href={katexCssUrl} />

@@ -396,6 +396,43 @@
 .prose .admonition-body > :last-child {
   margin-bottom: 0;
 }
+/* ── 数学公式（KaTeX 按需挂载）与 Mermaid 懒加载图表 ── */
+.prose .katex {
+  color: var(--ink);
+}
+.prose .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 8px 0;
+  margin: 22px 0;
+}
+.prose .mermaid-block {
+  margin: 24px 0;
+  padding: 16px;
+  border: 3px solid var(--ink);
+  box-shadow: var(--shadow);
+  background: var(--card);
+  overflow-x: auto;
+}
+.prose .mermaid-diagram svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+.prose .mermaid-source {
+  margin: 0;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  background: transparent;
+}
+.prose .mermaid-error {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--red-ink);
+}
 .prose hr {
   margin: 40px 0;
   border: none;
