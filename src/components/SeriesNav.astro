@@ -1,7 +1,8 @@
 ---
 /**
- * 系列内导航：仅在公开文章且属于某个系列时渲染。
- * 包含系列标题/进度、可折叠目录（篇数 ≤ 6 默认展开）与系列内上下篇。
+ * 系列目录折叠条（方案 A）：
+ * 位于文末尾注卡之后、上下篇导航之前，默认收起为单行；
+ * 点击可展开系列全部篇目并跳转系列总览页。上下篇切换由 `.post-nav` 统一承载。
  */
 import { postUrl, seriesUrl } from "../utils/content/posts";
 import type { SeriesContext } from "../utils/content/series";
@@ -10,21 +11,19 @@ interface Props {
   context: SeriesContext;
 }
 
-const SERIES_AUTO_OPEN_MAX = 6;
 const { context } = Astro.props;
-const showSteps = Boolean(context.prev || context.next);
+const seriesHref = seriesUrl(context.name);
 ---
 
-<section class="series-nav" aria-label={`系列「${context.name}」导航`}>
-  <div class="series-head">
+<details class="series-inline">
+  <summary class="series-inline-sum">
     <span class="sticker pink">系列</span>
-    <a class="series-title" href={seriesUrl(context.name)}>{context.name}</a>
-    <span class="series-progress">第 {context.index + 1} / {context.total} 篇</span>
-  </div>
-
-  <details class="series-toc" open={context.total <= SERIES_AUTO_OPEN_MAX}>
-    <summary>系列目录（共 {context.total} 篇）</summary>
-    <ol class="series-list">
+    <span class="series-inline-name">{context.name}</span>
+    <span class="series-inline-progress">第 {context.index + 1} / {context.total} 篇</span>
+    <span class="series-inline-toggle" aria-hidden="true">目录 <span class="caret">▾</span></span>
+  </summary>
+  <div class="series-inline-body">
+    <ol class="series-inline-list">
       {
         context.posts.map((item, idx) => {
           const isCurrent = idx === context.index;
@@ -41,104 +40,83 @@ const showSteps = Boolean(context.prev || context.next);
         })
       }
     </ol>
-  </details>
-
-  {
-    showSteps && (
-      <div class="series-steps">
-        {context.prev ? (
-          <a class="series-step" href={postUrl(context.prev)}>
-            <span class="lbl">← 系列上一篇</span>
-            <b>{context.prev.data.title}</b>
-          </a>
-        ) : (
-          <span />
-        )}
-        {context.next && (
-          <a class="series-step next" href={postUrl(context.next)}>
-            <span class="lbl">系列下一篇 →</span>
-            <b>{context.next.data.title}</b>
-          </a>
-        )}
-      </div>
-    )
-  }
-</section>
+    <a class="series-inline-all" href={seriesHref}>
+      查看系列全部 {context.total} 篇 →
+    </a>
+  </div>
+</details>
 
 <style>
-  .series-nav {
-    margin-top: 48px;
-    padding: 18px 20px;
+  .series-inline {
+    margin: 24px 0 0;
     border: 3px solid var(--ink);
     background: var(--card);
     box-shadow: var(--shadow);
   }
-  .series-head {
+  .series-inline-sum {
     display: flex;
     align-items: center;
-    gap: 10px 14px;
+    gap: 8px 12px;
     flex-wrap: wrap;
-    padding-bottom: 12px;
-    border-bottom: 2px dashed var(--ink-soft);
+    min-height: 36px;
+    padding: 8px 16px;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    font-size: 13px;
   }
-  .series-title {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--touch-min);
-    font-size: 16px;
+  .series-inline-sum::-webkit-details-marker {
+    display: none;
+  }
+  .series-inline-name {
     font-weight: 700;
     color: var(--ink);
-    border-bottom: 2px solid transparent;
+    min-width: 0;
+    word-break: break-word;
   }
-  .series-title:hover {
-    color: var(--red-ink);
-    border-bottom-color: var(--red-ink);
-  }
-  .series-progress {
-    margin-left: auto;
+  .series-inline-progress {
     font-size: 12px;
     color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
   }
-  .series-toc {
-    margin-top: 12px;
-  }
-  .series-toc summary {
-    display: flex;
-    align-items: center;
-    min-height: var(--touch-min);
-    padding: 4px 0;
-    font-size: 13px;
+  .series-inline-toggle {
+    margin-left: auto;
+    font-size: 12px;
     font-weight: 600;
-    color: var(--ink-soft);
-    cursor: pointer;
-    user-select: none;
+    color: var(--red-ink);
+    white-space: nowrap;
   }
-  .series-toc summary:hover {
-    color: var(--ink);
+  .series-inline .caret {
+    display: inline-block;
+    transition: transform 0.15s ease;
   }
-  .series-list {
-    list-style: none;
-    margin: 8px 0 0;
-    padding: 10px 12px;
+  .series-inline[open] .caret {
+    transform: rotate(180deg);
+  }
+  .series-inline-body {
+    padding: 10px 16px 12px;
+    border-top: 2px dashed var(--ink-soft);
     background: var(--paper);
-    border: 2px solid var(--ink);
-    display: grid;
-    gap: 4px;
   }
-  .series-list li {
+  .series-inline-list {
+    list-style: none;
+    display: grid;
+    gap: 2px;
+  }
+  .series-inline-list li {
     display: flex;
     align-items: baseline;
     gap: 8px;
     font-size: 13px;
     line-height: 1.5;
   }
-  .series-list .idx {
+  .series-inline-list .idx {
     flex: none;
     color: var(--ink-soft);
     font-variant-numeric: tabular-nums;
   }
-  .series-list a,
-  .series-list .current {
+  .series-inline-list a,
+  .series-inline-list .current {
     display: inline-flex;
     align-items: center;
     min-height: var(--touch-min);
@@ -146,69 +124,32 @@ const showSteps = Boolean(context.prev || context.next);
     min-width: 0;
     word-break: break-word;
   }
-  .series-list a {
+  .series-inline-list a {
     color: var(--ink);
-    border-bottom: 1px solid transparent;
   }
-  .series-list a:hover {
+  .series-inline-list a:hover {
     color: var(--red-ink);
-    border-bottom-color: var(--red-ink);
   }
-  .series-list .current {
+  .series-inline-list .current {
     color: var(--red-ink);
     font-weight: 700;
   }
-  .series-steps {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    margin-top: 16px;
-    padding-top: 14px;
-    border-top: 2px dashed var(--ink-soft);
-  }
-  .series-step {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+  .series-inline-all {
+    display: inline-flex;
+    align-items: center;
     min-height: var(--touch-min);
-    padding: 12px 14px;
-    background: var(--paper);
-    border: 2px solid var(--ink);
-    box-shadow: 3px 3px 0 var(--ink);
-    transition:
-      transform 0.12s ease,
-      box-shadow 0.12s ease;
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--red-ink);
   }
-  .series-step:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: var(--shadow);
+  .series-inline-all:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
-  .series-step .lbl {
-    font-size: 11px;
-    color: var(--ink-soft);
-    margin-bottom: 4px;
-  }
-  .series-step b {
-    font-size: 14px;
-    line-height: 1.4;
-    word-break: break-word;
-  }
-  .series-step.next {
-    text-align: right;
-  }
-  @media (max-width: 640px) {
-    .series-nav {
-      padding: 14px 16px;
-    }
-    .series-steps {
-      grid-template-columns: 1fr;
-    }
-    .series-progress {
-      margin-left: 0;
-    }
-  }
+
   @media (prefers-reduced-motion: reduce) {
-    .series-step {
+    .series-inline .caret {
       transition: none;
     }
   }

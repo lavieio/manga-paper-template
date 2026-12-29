@@ -12,9 +12,20 @@ interface Props {
   title: string;
   description: string;
   channels: readonly ShareChannel[];
+  /** 嵌入 PostFooterCard 时去掉外层边框与阴影 */
+  embedded?: boolean;
+  /** 嵌入且上方有作者信息时，加一条虚线分隔 */
+  separated?: boolean;
 }
 
-const { url, title, description, channels } = Astro.props;
+const {
+  url,
+  title,
+  description,
+  channels,
+  embedded = false,
+  separated = false,
+} = Astro.props;
 const xUrl = buildXShareUrl({ url, title });
 const weiboUrl = buildWeiboShareUrl({ url, title });
 const NATIVE_SHARE_ICON =
@@ -23,9 +34,12 @@ const NATIVE_SHARE_ICON =
 
 {
   channels.length > 0 && (
-    <section class="post-share" aria-label="分享这篇文章">
+    <section
+      class:list={["post-share", { embedded, separated }]}
+      aria-label="分享这篇文章"
+    >
       <div class="share-head">
-        <span class="sticker yellow">分享</span>
+        <span class="share-lbl">分享到</span>
         <div class="share-actions">
           {channels.map((channel) => {
             if (channel === "copy") {
@@ -100,32 +114,50 @@ const NATIVE_SHARE_ICON =
     background: var(--card);
     box-shadow: var(--shadow);
   }
+  .post-share.embedded {
+    margin-top: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+  }
+  .post-share.separated {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 2px dashed var(--ink-soft);
+  }
   .share-head {
     display: flex;
     align-items: center;
-    gap: 12px 16px;
+    gap: 10px 14px;
     flex-wrap: wrap;
+  }
+  .share-lbl {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    white-space: nowrap;
   }
   .share-actions {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
   }
   .share-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
-    min-height: 32px;
-    padding: 5px 12px;
+    gap: 6px;
+    min-height: 30px;
+    padding: 4px 11px;
     font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 600;
     color: var(--ink);
     background: var(--paper);
     border: 2px solid var(--ink);
-    box-shadow: 3px 3px 0 var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
     cursor: pointer;
     transition:
       transform 0.12s ease,
@@ -136,12 +168,12 @@ const NATIVE_SHARE_ICON =
     display: none;
   }
   .share-btn:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: var(--shadow);
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--ink);
   }
   .share-btn:active {
     transform: translate(1px, 1px);
-    box-shadow: 2px 2px 0 var(--ink);
+    box-shadow: 1px 1px 0 var(--ink);
   }
   .share-btn.is-done {
     background: var(--yellow);
@@ -168,11 +200,6 @@ const NATIVE_SHARE_ICON =
   .share-fallback a {
     color: var(--red-ink);
     border-bottom: 1px solid var(--red-ink);
-  }
-  @media (max-width: 640px) {
-    .post-share {
-      padding: 12px 14px;
-    }
   }
   @media (prefers-reduced-motion: reduce) {
     .share-btn {

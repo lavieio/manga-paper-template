@@ -7,8 +7,7 @@ import TableOfContents from "../../components/TableOfContents.astro";
 import BackToTop from "../../components/BackToTop.astro";
 import Comments from "../../components/Comments.astro";
 import PrivateUnlock from "../../components/PrivateUnlock.astro";
-import PostShare from "../../components/PostShare.astro";
-import AuthorCard from "../../components/AuthorCard.astro";
+import PostFooterCard from "../../components/PostFooterCard.astro";
 import SeriesNav from "../../components/SeriesNav.astro";
 import { site, categoryColors, postShare, showAuthorCard } from "../../config";
 import { encryptText, getPrivatePassword, type EncryptedPayload } from "../../utils/crypto/private-crypto";
@@ -70,6 +69,33 @@ const shareImage = postShareImage(
 );
 
 const canonicalUrl = new URL(postUrl(post), Astro.site).href;
+
+interface NavLinkItem {
+  readonly href: string;
+  readonly label: string;
+  readonly title: string;
+}
+
+const useSeriesNav = Boolean(seriesContext && seriesContext.total > 1);
+const navPrev: NavLinkItem | null = useSeriesNav && seriesContext
+  ? seriesContext.prev
+    ? { href: postUrl(seriesContext.prev), label: "← 系列上一篇", title: seriesContext.prev.data.title }
+    : null
+  : prev
+    ? { href: postUrl(prev), label: "← 上一篇", title: prev.data.title }
+    : null;
+const navNext: NavLinkItem | null = useSeriesNav && seriesContext
+  ? seriesContext.next
+    ? { href: postUrl(seriesContext.next), label: "系列下一篇 →", title: seriesContext.next.data.title }
+    : {
+        href: seriesUrl(seriesContext.name),
+        label: "系列目录 →",
+        title: `查看「${seriesContext.name}」全部 ${seriesContext.total} 篇`,
+      }
+  : next
+    ? { href: postUrl(next), label: "下一篇 →", title: next.data.title }
+    : null;
+
 const jsonLd = privatePayload
   ? undefined
   : blogPostingJsonLd(
@@ -124,7 +150,7 @@ const jsonLd = privatePayload
             {
               seriesContext && (
                 <a class="sticker pink" href={seriesUrl(seriesContext.name)}>
-                  系列 · {seriesContext.name} ({seriesContext.index + 1}/{seriesContext.total})
+                  系列 · {seriesContext.name}
                 </a>
               )
             }
@@ -151,37 +177,35 @@ const jsonLd = privatePayload
           <Content />
         </article>
 
-        {
-          postShare.enabled && (
-            <PostShare
-              url={canonicalUrl}
-              title={post.data.title}
-              description={post.data.description}
-              channels={postShare.channels}
-            />
-          )
-        }
-
-        {showAuthorCard && <AuthorCard />}
+        <PostFooterCard
+          showAuthor={showAuthorCard}
+          share={{
+            enabled: postShare.enabled,
+            url: canonicalUrl,
+            title: post.data.title,
+            description: post.data.description,
+            channels: postShare.channels,
+          }}
+        />
 
         {seriesContext && <SeriesNav context={seriesContext} />}
 
         <nav class="post-nav">
           {
-            prev ? (
-              <a class="nav-card" href={postUrl(prev)}>
-                <div class="lbl">← 上一篇</div>
-                <b>{prev.data.title}</b>
+            navPrev ? (
+              <a class="nav-card" href={navPrev.href}>
+                <div class="lbl">{navPrev.label}</div>
+                <b>{navPrev.title}</b>
               </a>
             ) : (
               <span />
             )
           }
           {
-            next && (
-              <a class="nav-card next" href={postUrl(next)}>
-                <div class="lbl">下一篇 →</div>
-                <b>{next.data.title}</b>
+            navNext && (
+              <a class="nav-card next" href={navNext.href}>
+                <div class="lbl">{navNext.label}</div>
+                <b>{navNext.title}</b>
               </a>
             )
           }
