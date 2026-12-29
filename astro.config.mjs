@@ -1,11 +1,14 @@
 import { defineConfig } from "astro/config";
-import { unified } from "@astrojs/markdown-remark";
+import { rehypeHeadingIds, unified } from "@astrojs/markdown-remark";
 import sitemap from "@astrojs/sitemap";
 import rehypeImageSize from "./src/plugins/rehype-image-size.ts";
 import rehypeCodeCopy from "./src/plugins/rehype-code-copy.ts";
 import rehypeTableHeaders from "./src/plugins/rehype-table-headers.ts";
 import rehypeTableScroll from "./src/plugins/rehype-table-scroll.ts";
-import { collectHiddenSlugs } from "./src/plugins/private-slugs.ts";
+import rehypeHeadingAnchors from "./src/plugins/rehype-heading-anchors.ts";
+import rehypeExternalLinks from "./src/plugins/rehype-external-links.ts";
+import userConfig from "./manga-paper.config.ts";
+import { collectHiddenSlugs, collectPostLastmod } from "./src/plugins/private-slugs.ts";
 import { loadEnvFiles } from "./src/utils/env/load-env.ts";
 import { siteUrlOrPlaceholder } from "./src/utils/env/site-url.ts";
 
@@ -22,14 +25,18 @@ process.env.PUBLIC_ON_VERCEL = process.env.VERCEL === "1" ? "1" : "";
 
 // sitemap 排除项：私密/草稿文章、noindex 的 /private
 const hiddenSlugs = collectHiddenSlugs();
+const postLastmod = collectPostLastmod();
 const SITEMAP_EXCLUDED = ["/private", "/search"];
+const siteUrl = siteUrlOrPlaceholder(process.env.SITE_URL);
+const siteOrigin = new URL(siteUrl).origin;
+const externalLinksNewTab = userConfig.posts.externalLinksNewTab ?? true;
 
 export default defineConfig({
   output: "static",
   // 唯一真源 env SITE_URL（canonical / sitemap / RSS）。
   // 没配就用占位域名兜底（dev / preview 照常跑）；
   // 拒绝占位域名的构建前检查在 scripts/preflight.ts，挂在 npm run build 链上。
-  site: siteUrlOrPlaceholder(process.env.SITE_URL),
+  site: siteUrl,
   integrations: [
     sitemap({
       filter: (page) => {
@@ -44,6 +51,16 @@ export default defineConfig({
         if (SITEMAP_EXCLUDED.includes(path)) return false;
         return !hiddenSlugs.some((slug) => path === `/posts/${slug}`);
       },
+      serialize: (item) => {
+        let pathname = new URL(item.url).pathname;
+        try {
+          pathname = decodeURIComponent(pathname);
+        } catch {
+          /* 保留原值 */
+        }
+        const lastmod = postLastmod.get(pathname.toLowerCase());
+        return lastmod ? { ...item, lastmod } : item;
+      },
     }),
   ],
   build: {
@@ -53,7 +70,17 @@ export default defineConfig({
   },
   markdown: {
     // Astro 7 默认 Sätteri；rehype 插件需声明 unified 处理器（官方回退路径）
-    processor: unified({ rehypePlugins: [rehypeImageSize, rehypeCodeCopy, rehypeTableHeaders, rehypeTableScroll] }),
+    processor: unified({
+      rehypePlugins: [
+        rehypeImageSize,
+        rehypeCodeCopy,
+        rehypeTableHeaders,
+        rehypeTableScroll,
+        rehypeHeadingIds,
+        rehypeHeadingAnchors,
+        [rehypeExternalLinks, { siteOrigin, enabled: externalLinksNewTab }],
+      ],
+    }),
     shikiConfig: {
       // 暗色用 github-dark-default：dimmed 的注释色 #768390 在 #22272e 上只有 3.88:1，
       // 低于 AA（老版 github-dark 更差，3.05）；default 的注释是 6.15:1。

@@ -59,6 +59,8 @@ export interface SiteIdentityConfig {
   readonly timeZone?: string;
   /** favicon 路径，默认 `/favicon.svg`；支持站内绝对路径与 http(s) URL */
   readonly favicon?: string;
+  /** 可选：作者头像（站内路径 `/...` 或 `https://` URL）；缺省时在文末作者卡片回落为印章 */
+  readonly avatar?: string;
   /** 页头与默认分享卡的印章字，默认取站名首字；建议只写一个字符 */
   readonly sealText?: string;
   /** 页脚版权与附加链接；缺省沿用模板原来的版权文案，不附加链接 */
@@ -68,6 +70,71 @@ export interface SiteIdentityConfig {
 export interface CategoryConfig {
   /** 可选：把分类固定到某个贴纸色；未列出的分类按名称稳定取色 */
   readonly colors?: Readonly<Record<string, StickerColor>>;
+}
+
+/** 文章分享渠道（全部走原生链接 / 浏览器 API，不引入第三方 SDK） */
+export type ShareChannel = "copy" | "x" | "weibo" | "native";
+
+/** 文章分享按钮配置 */
+export interface PostShareConfig {
+  /** 是否显示文章分享栏；默认 true */
+  readonly enabled?: boolean;
+  /** 显示的渠道及顺序；默认 ["copy", "x", "weibo", "native"] */
+  readonly channels?: readonly ShareChannel[];
+}
+
+/** 评论服务提供方 */
+export type CommentProvider = "none" | "remark42" | "giscus";
+
+/** Giscus 讨论映射方式 */
+export type GiscusMapping = "pathname" | "url" | "title" | "og:title";
+
+/** Giscus 评论输入框位置 */
+export type GiscusInputPosition = "top" | "bottom";
+
+/** remark42 公开配置（自建 remark42 实例的前端公开参数） */
+export interface Remark42Config {
+  /** remark42 实例根地址，必须为合法的 http(s) URL（例如 `https://comments.example.com`） */
+  readonly host: string;
+  /** remark42 站点标识（site_id） */
+  readonly siteId: string;
+}
+
+/** Giscus 公开配置（来自 https://giscus.app 生成的片段，全部为公开值） */
+export interface GiscusConfig {
+  /** GitHub 仓库，形如 `owner/repo` */
+  readonly repo: string;
+  /** GitHub 仓库 ID（data-repo-id） */
+  readonly repoId: string;
+  /** Discussions 分类名（data-category） */
+  readonly category: string;
+  /** Discussions 分类 ID（data-category-id） */
+  readonly categoryId: string;
+  /** 页面与 Discussion 的映射方式；默认 `pathname` */
+  readonly mapping?: GiscusMapping;
+  /** 是否开启严格标题匹配；默认 `false` */
+  readonly strict?: boolean;
+  /** 是否启用主帖表情回应；默认 `true` */
+  readonly reactionsEnabled?: boolean;
+  /** 评论框位置；默认 `top` */
+  readonly inputPosition?: GiscusInputPosition;
+  /** 界面语言（如 `zh-CN` / `en`）；默认跟随 `site.lang` */
+  readonly lang?: string;
+}
+
+/** 评论系统配置（单选一个 provider；缺省为 `"none"`） */
+export interface CommentsConfig {
+  readonly provider?: CommentProvider;
+  /** provider 为 `"remark42"` 时必填 */
+  readonly remark42?: Remark42Config;
+  /** provider 为 `"giscus"` 时必填 */
+  readonly giscus?: GiscusConfig;
+}
+
+/** RSS 订阅源配置 */
+export interface RssConfig {
+  /** 是否在 RSS 中输出文章正文 HTML（默认 `false`，保持仅输出摘要） */
+  readonly fullText?: boolean;
 }
 
 export interface MangaPaperConfig {
@@ -81,14 +148,24 @@ export interface MangaPaperConfig {
     readonly perPage: number;
     /** 首页「最近更新」条数 */
     readonly recentCount: number;
+    /** 可选：文章分享按钮配置（默认启用全部原生渠道） */
+    readonly share?: PostShareConfig;
+    /** 可选：是否在公开文章末尾显示作者卡片；默认 true */
+    readonly authorCard?: boolean;
+    /** 可选：正文外链是否新窗口打开并附加 rel="noopener noreferrer"；默认 true */
+    readonly externalLinksNewTab?: boolean;
   };
   /**
    * 站点主人的入口列表，顺序即展示顺序。
    *
-   * 只有首页贴纸条用它；RSS 由模板固定追加在末尾，不写在这里
-   * （见 `src/config.ts` 的 `homeSocials`）。
+   * 用于首页贴纸条与文末作者卡片（不会显示在关于页）；RSS 由模板固定追加在末尾，
+   * 不写在这里（见 `src/config.ts` 的 `homeSocials`）。
    */
   readonly socials: readonly Social[];
+  /** 可选：评论系统配置（`none` / `"remark42"` / `"giscus"`，单选） */
+  readonly comments?: CommentsConfig;
+  /** 可选：RSS 订阅源配置 */
+  readonly rss?: RssConfig;
 }
 
 /** 与 Astro 的 `defineConfig` 同一个手势：只为类型提示与将来的配置校验留一个入口 */

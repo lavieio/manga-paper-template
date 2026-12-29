@@ -1,0 +1,78 @@
+---
+/**
+ * remark42 评论区（由 Comments.astro 按 provider 挂载）。
+ * - 懒加载：滚动接近评论区才注入 remark42 脚本（首屏零负担）
+ * - 主题同步：跨源 iframe 样式隔离，跟随站点主题调用 REMARK42.changeTheme
+ * - 字体：可在 remark42 侧自定义 CSS 引入稳定地址 `/maple-core.css`
+ */
+interface Props {
+  host: string;
+  siteId: string;
+}
+
+const { host, siteId } = Astro.props;
+---
+
+<div id="remark42" data-comments-host data-host={host} data-site-id={siteId} />
+
+<script>
+  const LOAD_MARGIN = "200px";
+
+  const hostEl = document.querySelector<HTMLElement>("[data-comments-host]");
+  const host = hostEl?.dataset.host;
+  const siteId = hostEl?.dataset.siteId;
+
+  if (hostEl && host && siteId) {
+    let loaded = false;
+
+    const currentTheme = (): "light" | "dark" =>
+      document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+
+    const inject = () => {
+      if (loaded) return;
+      loaded = true;
+      const config = {
+        host,
+        site_id: siteId,
+        url: window.location.origin + window.location.pathname,
+        components: ["embed"],
+        theme: currentTheme(),
+        locale: "zh",
+      };
+      (window as unknown as { remark_config?: typeof config }).remark_config = config;
+
+      // 与 remark42 官方 embed 片段一致：支持 module 时用 .mjs，否则 .js
+      const target = document.head || document.body;
+      for (const component of config.components) {
+        const script = document.createElement("script");
+        let ext = ".js";
+        if ("noModule" in script) {
+          script.type = "module";
+          ext = ".mjs";
+        } else {
+          script.async = true;
+        }
+        script.defer = true;
+        script.src = `${config.host}/web/${component}${ext}`;
+        target.appendChild(script);
+      }
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((en) => en.isIntersecting)) {
+          inject();
+          io.disconnect();
+        }
+      },
+      { rootMargin: LOAD_MARGIN },
+    );
+    io.observe(hostEl);
+
+    const remark42Global = () =>
+      (window as unknown as { REMARK42?: { changeTheme?: (t: string) => void } }).REMARK42;
+    new MutationObserver(() => {
+      remark42Global()?.changeTheme?.(currentTheme());
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+</script>

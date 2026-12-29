@@ -40,6 +40,16 @@ interface Props {
   shareImage?: ShareImage;
   /** og:type：文章页给 article，其余页面给 website */
   shareType?: "website" | "article";
+  /** 公开文章附加的 article:* / author 元数据（noindex 页面不输出） */
+  articleMeta?: {
+    readonly published: Date;
+    readonly updated?: Date;
+    readonly author: string;
+    readonly section?: string;
+    readonly tags?: readonly string[];
+  };
+  /** 附加的 RSS 自动发现（如分类/标签独立订阅源） */
+  extraFeeds?: readonly { readonly title: string; readonly href: string }[];
 }
 
 const {
@@ -51,6 +61,8 @@ const {
   structuredData,
   shareImage = siteShareImage({ siteUrl: Astro.site, siteName: site.name }),
   shareType = "website",
+  articleMeta,
+  extraFeeds = [],
 } = Astro.props;
 const pageTitle = title ? `${title} · ${site.name}` : site.name;
 // og:title 不带「· 站点名」后缀：平台会自己补站点信息，重复一遍反而变长
@@ -108,7 +120,30 @@ const faviconType = FAVICON_TYPES[faviconExt];
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={shareImage.url} />
     <meta name="twitter:image:alt" content={shareImage.alt} />
+    {articleMeta && !noindex && (
+      <>
+        <meta name="author" content={articleMeta.author} />
+        <meta property="article:published_time" content={articleMeta.published.toISOString()} />
+        {articleMeta.updated && (
+          <meta property="article:modified_time" content={articleMeta.updated.toISOString()} />
+        )}
+        {articleMeta.section && <meta property="article:section" content={articleMeta.section} />}
+        {(articleMeta.tags ?? []).map((tag) => (
+          <meta property="article:tag" content={tag} />
+        ))}
+      </>
+    )}
     <link rel="alternate" type="application/rss+xml" title={site.name} href={rssFeed} />
+    {
+      extraFeeds.map((feed) => (
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title={feed.title}
+          href={new URL(feed.href, Astro.site)}
+        />
+      ))
+    }
     {
       structuredData && (
         <script type="application/ld+json" is:inline set:html={serializeJsonLd(structuredData)} />
@@ -171,5 +206,9 @@ const faviconType = FAVICON_TYPES[faviconExt];
       未配置 / 非 Vercel / 非生产构建均在组件内部拦下；页面 noindex（私密文章、/private、404）在这里排除。
     */}
     {isVercelInsightsEnabled && !noindex && <VercelInsights />}
+    <script>
+      import { initSearchShortcut } from "../scripts/search-shortcut";
+      initSearchShortcut();
+    </script>
   </body>
 </html>

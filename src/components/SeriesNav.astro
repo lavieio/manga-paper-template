@@ -1,0 +1,156 @@
+---
+/**
+ * 系列目录折叠条（方案 A）：
+ * 位于文末尾注卡之后、上下篇导航之前，默认收起为单行；
+ * 点击可展开系列全部篇目并跳转系列总览页。上下篇切换由 `.post-nav` 统一承载。
+ */
+import { postUrl, seriesUrl } from "../utils/content/posts";
+import type { SeriesContext } from "../utils/content/series";
+
+interface Props {
+  context: SeriesContext;
+}
+
+const { context } = Astro.props;
+const seriesHref = seriesUrl(context.name);
+---
+
+<details class="series-inline">
+  <summary class="series-inline-sum">
+    <span class="sticker pink">系列</span>
+    <span class="series-inline-name">{context.name}</span>
+    <span class="series-inline-progress">第 {context.index + 1} / {context.total} 篇</span>
+    <span class="series-inline-toggle" aria-hidden="true">目录 <span class="caret">▾</span></span>
+  </summary>
+  <div class="series-inline-body">
+    <ol class="series-inline-list">
+      {
+        context.posts.map((item, idx) => {
+          const isCurrent = idx === context.index;
+          return (
+            <li>
+              <span class="idx">{idx + 1}.</span>
+              {isCurrent ? (
+                <span class="current" aria-current="page">{item.data.title}</span>
+              ) : (
+                <a href={postUrl(item)}>{item.data.title}</a>
+              )}
+            </li>
+          );
+        })
+      }
+    </ol>
+    <a class="series-inline-all" href={seriesHref}>
+      查看系列全部 {context.total} 篇 →
+    </a>
+  </div>
+</details>
+
+<style>
+  .series-inline {
+    margin: 24px 0 0;
+    border: 3px solid var(--ink);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  .series-inline-sum {
+    display: flex;
+    align-items: center;
+    gap: 8px 12px;
+    flex-wrap: wrap;
+    min-height: 36px;
+    padding: 8px 16px;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    font-size: 13px;
+  }
+  .series-inline-sum::-webkit-details-marker {
+    display: none;
+  }
+  .series-inline-name {
+    font-weight: 700;
+    color: var(--ink);
+    min-width: 0;
+    word-break: break-word;
+  }
+  .series-inline-progress {
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .series-inline-toggle {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--red-ink);
+    white-space: nowrap;
+  }
+  .series-inline .caret {
+    display: inline-block;
+    transition: transform 0.15s ease;
+  }
+  .series-inline[open] .caret {
+    transform: rotate(180deg);
+  }
+  .series-inline-body {
+    padding: 10px 16px 12px;
+    border-top: 2px dashed var(--ink-soft);
+    background: var(--paper);
+  }
+  .series-inline-list {
+    list-style: none;
+    display: grid;
+    gap: 2px;
+  }
+  .series-inline-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .series-inline-list .idx {
+    flex: none;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .series-inline-list a,
+  .series-inline-list .current {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-min);
+    padding: 2px 0;
+    min-width: 0;
+    word-break: break-word;
+  }
+  .series-inline-list a {
+    color: var(--ink);
+  }
+  .series-inline-list a:hover {
+    color: var(--red-ink);
+  }
+  .series-inline-list .current {
+    color: var(--red-ink);
+    font-weight: 700;
+  }
+  .series-inline-all {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-min);
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--red-ink);
+  }
+  .series-inline-all:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .series-inline .caret {
+      transition: none;
+    }
+  }
+</style>

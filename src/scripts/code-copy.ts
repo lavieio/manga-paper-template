@@ -7,6 +7,7 @@
  * - 复制内容取 <pre>.textContent 并去掉尾部空白：Shiki 每个 line 后面带换行，
  *   不去掉的话粘贴处会多一个空行；按钮自己不是 pre 的后代，所以不会混进按钮文字。
  */
+import { copyText, type CopyResult } from "./clipboard";
 
 const DONE_TEXT = "已复制";
 const FAIL_TEXT = "复制失败";
@@ -14,42 +15,10 @@ const FAIL_TEXT = "复制失败";
 const DONE_MS = 1600;
 const FAIL_MS = 2600;
 
-interface CopyResult {
-  ok: boolean;
-  via?: "clipboard" | "execCommand";
-  reason?: string;
-}
-
 /** 正文里的代码块（含私密文章解密后的） */
 function codeText(btn: HTMLButtonElement): string | null {
   const pre = btn.closest(".code-wrap")?.querySelector("pre");
   return pre ? pre.textContent.replace(/\s+$/, "") : null;
-}
-
-async function copyText(text: string): Promise<CopyResult> {
-  if (navigator.clipboard && window.isSecureContext) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return { ok: true, via: "clipboard" };
-    } catch (err) {
-      // 落到 execCommand 兜底，原因留给控制台
-      console.warn("[code-copy] Clipboard API 失败，改用 execCommand：", err);
-    }
-  }
-  try {
-    const area = document.createElement("textarea");
-    area.value = text;
-    area.setAttribute("readonly", "");
-    area.style.position = "fixed";
-    area.style.opacity = "0";
-    document.body.appendChild(area);
-    area.select();
-    const ok = document.execCommand("copy");
-    area.remove();
-    return ok ? { ok: true, via: "execCommand" } : { ok: false, reason: "execCommand 返回 false" };
-  } catch (err) {
-    return { ok: false, reason: String(err) };
-  }
 }
 
 function feedback(btn: HTMLButtonElement, result: CopyResult): void {

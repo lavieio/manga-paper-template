@@ -11,12 +11,18 @@ const blog = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    /** 可选：自定义 URL slug（缺省取文件名主体） */
+    slug: z.string().optional(),
+    /** 可选：旧链接 alias 列表，构建期生成 301 重定向 */
+    aliases: z.array(z.string()).default([]),
     // 草稿允许无 date；发布文章若无 date 时由 getPublishedPosts() 兜底并警告
     date: z.coerce.date().optional(),
     updated: z.coerce.date().optional(),
     // 可省略：缺省取文章所在一级子目录名（tech/ → tech）；根目录文件必须显式填写
     category: z.string().optional(),
     tags: z.array(z.string()).default([]),
+    series: z.string().optional(),
+    seriesOrder: z.number().int().min(0).optional(),
     featured: z.boolean().default(false),
     private: z.boolean().default(false),
     draft: z.boolean().default(false),

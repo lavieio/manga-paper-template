@@ -18,13 +18,13 @@ MangaPaper 是一个漫画稿纸风格的开源博客模板。点阵纸背景、
 
 - **漫画稿纸风格**：点阵背景、硬边框、单向硬阴影、贴纸标签，以及明暗双主题。
 - **自托管字体**：使用 Maple Mono NF CN；构建时按站点内容生成字体子集，无需依赖第三方字体 CDN。
-- **完整的内容组织**：精选文章、分类索引、标签、发现页、归档时间轴、草稿（开发环境可预览）与分页（每页默认 8 篇）。
-- **发现页与分类索引**：`/explore/` 汇总分类与标签入口，`/categories/` 按分类浏览全部文章；文章列表只做全量分页，分类与标签从发现页进入，主导航保持五个入口。
-- **阅读体验优化**：文章目录与滚动高亮、代码一键复制、PhotoSwipe 图片灯箱，以及构建期图片尺寸处理以减少布局偏移。
-- **静态全文搜索**：集成 Pagefind，构建时生成索引，支持中文检索。
+- **完整的内容组织**：精选文章、分类索引、标签、系列 / 专栏、发现页、归档时间轴、草稿（开发环境可预览）与分页（每页默认 8 篇）。
+- **发现页与分类 / 系列索引**：`/explore/` 汇总分类、标签与系列入口，`/categories/` 按分类浏览全部文章，`/series/` 按系列浏览连载；文章列表只做全量分页，分类、标签与系列从发现页进入，主导航保持五个入口。
+- **阅读体验优化**：文章目录与滚动高亮、标题锚点复制、外链新窗口处理、代码一键复制、原生文章分享按钮（复制链接 / X / 微博 / 系统分享）、文末作者卡片、PhotoSwipe 图片灯箱，以及构建期图片尺寸处理以减少布局偏移。
+- **静态全文搜索**：集成 Pagefind，构建时生成索引，支持中文检索、`/` 或 `Ctrl/⌘ + K` 快捷唤起、URL 参数同步、分类筛选与最近搜索历史。
 - **SEO 与分享**：生成 sitemap、RSS、robots.txt，并为公开文章生成 1200 × 630 OG 分享图；生产构建中草稿与私密文章不会进入公开索引或生成分享图，草稿在 `npm run dev` 下仍可预览。
 - **私密文章**：构建时使用 AES-256-GCM 加密，静态站点只发布密文；访客在 `/private` 页面输入密码后，由浏览器解密内容。
-- **按需启用的集成**：remark42 评论、Google Analytics 4、Google Search Console 验证，以及 Vercel Web Analytics / Speed Insights。
+- **按需启用的集成**：remark42 或 Giscus 评论（二选一）、Google Analytics 4、Google Search Console 验证，以及 Vercel Web Analytics / Speed Insights。
 - **静态托管友好**：支持 Vercel 和 Cloudflare Pages，并根据环境变量生成相应的部署配置与安全响应头。
 
 ## 🚀 快速开始
@@ -95,6 +95,7 @@ export default defineConfig({
     lang: "zh-CN",              // HTML lang / OG locale / RSS / JSON-LD
     timeZone: "Asia/Shanghai",  // 日期展示时区
     favicon: "/favicon.svg",
+    // avatar: "/images/avatar.png", // 可选：作者头像；缺省时文末作者卡片回落为印章
     sealText: "M",              // 页头与默认分享卡的印章字；缺省取站名首字
     footer: {
       copyright: "Copyright © {year} | All rights reserved.",
@@ -114,6 +115,8 @@ export default defineConfig({
   posts: {
     perPage: 8,       // 列表每页篇数
     recentCount: 3,   // 首页「最近更新」条数
+    // share: { enabled: true, channels: ["copy", "x", "weibo", "native"] }, // 可选：文章分享按钮
+    // authorCard: true,                                                     // 可选：文末作者卡片
   },
   socials: [
     { label: "GitHub", url: "https://github.com/you/repo", icon: "github", primary: true },
@@ -121,6 +124,22 @@ export default defineConfig({
     { label: "微博", url: "https://weibo.com/you", icon: "weibo" },
     { label: "友链", url: "https://example.com", icon: "/icons/friend.svg" },
   ],
+  // comments: {
+  //   provider: "remark42", // 可选："none" / "remark42" / "giscus"
+  //   remark42: {
+  //     host: "https://comments.example.com",
+  //     siteId: "manga-paper",
+  //   },
+  // },
+  // comments: {
+  //   provider: "giscus",
+  //   giscus: {
+  //     repo: "owner/repo",
+  //     repoId: "R_kgDO...",
+  //     category: "Announcements",
+  //     categoryId: "DIC_kwDO...",
+  //   },
+  // },
 });
 ```
 
@@ -130,10 +149,16 @@ export default defineConfig({
 | `site.author` / `site.bio` | 作者与站点简介；也用于关于页描述或默认分享卡片的文案兜底 |
 | `site.lang` / `site.timeZone` | HTML `lang`、OG locale、RSS 与 JSON-LD 语言 / 日期展示时区；默认 `zh-CN` / `Asia/Shanghai` |
 | `site.favicon` / `site.sealText` | favicon 路径 / 页头与默认分享卡的印章字；印章缺省取站名首字 |
+| `site.avatar` | 可选：作者头像（站内路径 `/...` 或 `https://` 地址）；缺省时文末作者卡片回落为印章 |
 | `site.footer` | `copyright` 支持 `{year}` 占位；`links[]` 放 ICP / 公安备案或自定义入口 |
 | `categories.colors` | 可选：分类贴纸色覆盖；未列出的分类按名称稳定取色 |
 | `posts.perPage` / `posts.recentCount` | 列表分页篇数 / 首页「最近更新」条数 |
-| `socials[]` | 首页快捷入口，数组顺序即显示顺序；`primary: true` 用于突出主入口，最多设置一个 |
+| `posts.share` | 可选：文章分享按钮配置（`enabled` 与 `channels`：`copy` / `x` / `weibo` / `native`） |
+| `posts.authorCard` | 可选：是否在公开文章末尾显示作者卡片，默认 `true` |
+| `posts.externalLinksNewTab` | 可选：正文外链是否新窗口打开并附带 `rel="noopener noreferrer"`，默认 `true` |
+| `rss.fullText` | 可选：是否在 RSS 中输出全文 HTML（默认 `false` 仅输出摘要）；同时生成分类/标签独立订阅源 |
+| `socials[]` | 首页快捷入口与文末作者卡片的入口列表，数组顺序即显示顺序；`primary: true` 用于突出主入口，最多设置一个 |
+| `comments` | 可选：评论系统配置（`provider`: `"none"` / `"remark42"` / `"giscus"`，缺省 `"none"`），对应参数统一写在 `comments.remark42` 或 `comments.giscus` |
 
 `site.footer.copyright` 里的 `{year}` 会替换成站点时区下的当前年份；`site.footer.links` 适合放 ICP 备案、公安备案或其它页脚入口，内容为空时整行不渲染。
 
@@ -143,7 +168,7 @@ export default defineConfig({
 >
 > `site.timeZone` 只影响日期展示与页脚年份；`date` / `updated` 的注入钩子独立运行，固定使用 `Asia/Shanghai`。
 
-`socials` 只控制**首页快捷入口条**，不会显示在关于页。RSS 由模板自动追加，无需重复配置；页脚自带 RSS 与私密文章入口。
+`socials` 用于**首页快捷入口条与文末作者卡片**，不会显示在关于页。RSS 由模板自动追加，无需重复配置；页脚自带 RSS 与私密文章入口。
 
 ### 自定义入口图标
 
@@ -182,7 +207,11 @@ export default defineConfig({
 ---
 title: 文章标题
 description: 用于 SEO、RSS 和分享卡片的摘要
+slug: custom-slug       # 可选：自定义 URL slug，缺省取文件名主体
+aliases: [old-slug]     # 可选：旧链接 301 重定向；改文件名前先加 alias 保护收录
 tags: [技术, 随笔]
+series: 系列名称         # 可选：归入同系列连载，生成 /series/ 与文章内目录导航
+seriesOrder: 1          # 可选：系列内阅读顺序（整数，升序；缺省按发布日期升序）
 featured: true          # 可选：加入首页精选轮播
 draft: false            # 可选：true 时仅开发环境预览，生产构建排除
 private: false          # 可选：true 时作为私密文章加密
@@ -191,6 +220,8 @@ cover: /images/cover.png # 可选：封面图片
 
 正文从这里开始。
 ```
+
+`seriesOrder` 必须与 `series` 配套填写；同一系列内有 `seriesOrder` 的文章排在前面并按数值升序，未填写的按发布日期从早到晚排列。修改文章文件名或 `slug` 前，请先在 `aliases` 中保留旧地址以自动生成 301 重定向。
 
 `date` 和 `updated` 通常无需手动维护，Git hooks 会根据提交信息处理：
 
@@ -243,7 +274,7 @@ stats: true
 
 模板使用 PBKDF2（SHA-256，600,000 次迭代）派生密钥，并通过 AES-256-GCM 加密。解锁状态默认保存在浏览器 `localStorage` 中 1 小时，可通过 `PUBLIC_UNLOCK_TTL_HOURS` 调整。
 
-私密文章会从公开文章列表、归档、标签、分类、RSS、sitemap 和搜索索引中排除，相关页面也会标记为 `noindex`。
+私密文章会从公开文章列表、归档、标签、分类、系列、RSS、sitemap 和搜索索引中排除，相关页面也会标记为 `noindex`。
 
 > **安全提示：** 请将存放真实私密文章的源代码仓库设为 Private。`noindex` 只是搜索引擎提示，不是访问控制；请使用强密码，并妥善保存备份。密码遗失后无法通过模板恢复内容。
 
@@ -257,7 +288,6 @@ stats: true
 | `PRIVATE_PASSWORD` | 私密文章密码。默认值 `manga-paper` 仅适合本地预览，上线前必须替换。 |
 | `PUBLIC_UNLOCK_TTL_HOURS` | 浏览器记住私密文章解锁状态的时长，单位为小时，默认 `1`。 |
 | `SKIP_REMOTE_IMAGE_SIZE` | 可选。设为 `1` 可跳过构建期间的远程图片尺寸探测，适用于离线或无法访问图片源的环境。 |
-| `PUBLIC_REMARK42_HOST` / `PUBLIC_REMARK42_SITE_ID` | 可选。两项都配置后才会显示 remark42 评论区。 |
 | `PUBLIC_GA_MEASUREMENT_ID` | 可选。GA4 Measurement ID，例如 `G-XXXXXXXXXX`；未配置时不加载 GA4。 |
 | `PUBLIC_GSC_VERIFICATION` | 可选。Google Search Console 的 HTML meta 验证值；使用 DNS TXT 验证时不需要。 |
 | `PUBLIC_VERCEL_ANALYTICS` | 可选，仅 Vercel。设为 `1` 启用 Web Analytics；还需在 Vercel 项目面板启用该功能。 |
@@ -265,7 +295,7 @@ stats: true
 
 ### 可选集成
 
-- **remark42**：同时配置 `PUBLIC_REMARK42_HOST` 和 `PUBLIC_REMARK42_SITE_ID` 后启用；评论区只显示在公开文章中。
+- **remark42 / Giscus 评论**：统一在 `manga-paper.config.ts` 的 `comments` 中配置（`provider` 单选 `"none"` / `"remark42"` / `"giscus"`，缺省为 `"none"`）。选择 `remark42` 时填入 `comments.remark42`（`host`、`siteId`）；选择 `giscus` 时填入 `comments.giscus`（`repo` / `repoId` / `category` / `categoryId` 等）。CSP 会自动放行对应域名。评论区只在公开文章中渲染，并自动跟随明暗主题。
 - **Google Analytics 4**：配置 `PUBLIC_GA_MEASUREMENT_ID` 后启用；只在生产构建且非 `noindex` 页面加载。GA4 可能使用 Cookie，请根据目标地区与适用法规配置访客同意机制。
 - **Google Search Console**：可以使用 DNS TXT（通常更方便）或 HTML meta 标记验证。验证后提交 `https://你的域名/sitemap-index.xml`。
 - **Vercel Web Analytics / Speed Insights**：仅适用于 Vercel 部署，两个开关可以独立启用。未启用时，模板不会主动加载对应统计脚本。

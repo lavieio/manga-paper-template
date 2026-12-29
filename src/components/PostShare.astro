@@ -1,0 +1,209 @@
+---
+/**
+ * 文章分享栏：复制链接 / X / 微博 / 系统分享（支持 Web Share API 时显现）。
+ * 全部走原生链接与浏览器 API，零第三方 SDK；禁用 JS 时保留可复制的 canonical 链接。
+ */
+import { SOCIAL_ICON_MARKUP } from "../utils/social/icons";
+import { buildWeiboShareUrl, buildXShareUrl } from "../utils/content/share";
+import type { ShareChannel } from "../types/config";
+
+interface Props {
+  url: string;
+  title: string;
+  description: string;
+  channels: readonly ShareChannel[];
+  /** 嵌入 PostFooterCard 时去掉外层边框与阴影 */
+  embedded?: boolean;
+  /** 嵌入且上方有作者信息时，加一条虚线分隔 */
+  separated?: boolean;
+}
+
+const {
+  url,
+  title,
+  description,
+  channels,
+  embedded = false,
+  separated = false,
+} = Astro.props;
+const xUrl = buildXShareUrl({ url, title });
+const weiboUrl = buildWeiboShareUrl({ url, title });
+const NATIVE_SHARE_ICON =
+  '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/></g>';
+---
+
+{
+  channels.length > 0 && (
+    <section
+      class:list={["post-share", { embedded, separated }]}
+      aria-label="分享这篇文章"
+    >
+      <div class="share-head">
+        <span class="share-lbl">分享到</span>
+        <div class="share-actions">
+          {channels.map((channel) => {
+            if (channel === "copy") {
+              return (
+                <button
+                  type="button"
+                  class="share-btn"
+                  data-share-copy={url}
+                  aria-label="复制文章链接"
+                >
+                  <svg class="ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                    <Fragment set:html={SOCIAL_ICON_MARKUP.link} />
+                  </svg>
+                  <span data-share-label>复制链接</span>
+                </button>
+              );
+            }
+            if (channel === "x") {
+              return (
+                <a class="share-btn" href={xUrl} target="_blank" rel="noopener noreferrer">
+                  <svg class="ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                    <Fragment set:html={SOCIAL_ICON_MARKUP.x} />
+                  </svg>
+                  <span>X</span>
+                </a>
+              );
+            }
+            if (channel === "weibo") {
+              return (
+                <a class="share-btn" href={weiboUrl} target="_blank" rel="noopener noreferrer">
+                  <svg class="ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                    <Fragment set:html={SOCIAL_ICON_MARKUP.weibo} />
+                  </svg>
+                  <span>微博</span>
+                </a>
+              );
+            }
+            return (
+              <button
+                type="button"
+                class="share-btn"
+                data-share-native
+                data-share-title={title}
+                data-share-text={description}
+                data-share-url={url}
+                hidden
+              >
+                <svg class="ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                  <Fragment set:html={NATIVE_SHARE_ICON} />
+                </svg>
+                <span>系统分享</span>
+              </button>
+            );
+          })}
+        </div>
+        <span class="share-status" role="status" aria-live="polite" data-share-status />
+      </div>
+      <noscript>
+        <p class="share-fallback">
+          文章链接：<a href={url}>{url}</a>
+        </p>
+      </noscript>
+    </section>
+  )
+}
+
+<style>
+  .post-share {
+    margin-top: 44px;
+    padding: 14px 18px;
+    border: 3px solid var(--ink);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  .post-share.embedded {
+    margin-top: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+  }
+  .post-share.separated {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 2px dashed var(--ink-soft);
+  }
+  .share-head {
+    display: flex;
+    align-items: center;
+    gap: 10px 14px;
+    flex-wrap: wrap;
+  }
+  .share-lbl {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .share-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .share-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 4px 11px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    cursor: pointer;
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.12s ease,
+      background-color 0.12s ease;
+  }
+  .share-btn[hidden] {
+    display: none;
+  }
+  .share-btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .share-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+  .share-btn.is-done {
+    background: var(--yellow);
+    color: var(--on-light-fill);
+  }
+  .share-btn.is-fail {
+    border-color: var(--red-ink);
+    color: var(--red-ink);
+  }
+  .ico {
+    display: block;
+    flex: none;
+  }
+  .share-status {
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .share-fallback {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    word-break: break-all;
+  }
+  .share-fallback a {
+    color: var(--red-ink);
+    border-bottom: 1px solid var(--red-ink);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .share-btn {
+      transition: none;
+    }
+  }
+</style>

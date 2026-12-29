@@ -2,11 +2,13 @@
  * 内部已解析配置：把仓根 `manga-paper.config.ts`（使用者唯一入口）套上默认值后的固定形状。
  *
  * 消费方一律从这里 import，不直接读用户配置——将来加默认值 / 校验只改这一处。
- * env 驱动的可选能力（remark42 / GA4 / Vercel 观测）也在这里合并：它们是部署期与密钥，
+ * env 驱动的可选能力（GA4 / GSC / Vercel 观测）也在这里合并：它们是部署期与密钥，
  * 不进仓里的配置文件。
  */
 import userConfig from "../manga-paper.config";
 import { resolveCategoryColors } from "./utils/content/category";
+import { resolveCommentsConfig, type ResolvedCommentsConfig } from "./utils/content/comments";
+import { resolvePostShareConfig, type ResolvedPostShareConfig } from "./utils/content/share";
 import { parseGaMeasurementId } from "./utils/env/analytics";
 import { isEnabledFlag } from "./utils/env/env-flag";
 import { resolveSiteConfig, type ResolvedSiteConfig } from "./utils/site/identity";
@@ -18,6 +20,20 @@ export const site: ResolvedSiteConfig = resolveSiteConfig(userConfig.site);
 /** 内容组织：列表分页篇数与首页「最近更新」条数 */
 export const posts = { ...userConfig.posts } as const;
 
+/** RSS 订阅源配置：默认仅输出 frontmatter description 摘要 */
+export const rssConfig = {
+  fullText: userConfig.rss?.fullText ?? false,
+} as const;
+
+/** 文章分享按钮配置：默认启用全部原生渠道 */
+export const postShare: ResolvedPostShareConfig = resolvePostShareConfig(userConfig.posts.share);
+
+/** 是否在公开文章末尾显示作者卡片 */
+export const showAuthorCard: boolean = userConfig.posts.authorCard ?? true;
+
+/** 作者卡片的社交入口（不含固定追加的 RSS） */
+export const authorSocials = resolveSocials(userConfig.socials);
+
 /** 分类贴纸色覆盖：未列出的分类由 categoryColor() 按名称稳定取色 */
 export const categoryColors = resolveCategoryColors(userConfig.categories?.colors);
 
@@ -27,16 +43,12 @@ export const categoryColors = resolveCategoryColors(userConfig.categories?.color
  */
 export const homeSocials = resolveSocials([...userConfig.socials, RSS_SOCIAL]);
 
-/**
- * remark42 评论：全部从 env 读取，不设硬编码占位。
- * 未配置时整个评论区不渲染（而非显示空壳）。
- */
-export const remark42 = {
-  host: import.meta.env.PUBLIC_REMARK42_HOST as string | undefined,
-  siteId: import.meta.env.PUBLIC_REMARK42_SITE_ID as string | undefined,
-} as const;
+/** 评论系统：单选一个 provider（none / remark42 / giscus），全部配置来自 manga-paper.config.ts */
+export const comments: ResolvedCommentsConfig = resolveCommentsConfig(userConfig.comments, {
+  defaultLang: site.lang,
+});
 
-export const isRemark42Enabled = Boolean(remark42.host && remark42.siteId);
+export const isCommentsEnabled = comments.provider !== "none";
 
 /**
  * 访问统计（GA4）与搜索引擎验证（GSC）：全部从 env 读取，不设硬编码占位。

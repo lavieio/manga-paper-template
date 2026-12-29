@@ -7,7 +7,7 @@
  *
  * 字段说明见 `src/types/config.ts`；这里只写值。
  */
-import { defineConfig } from "./src/types/config";
+import { defineConfig } from "./src/types/config.ts";
 
 export default defineConfig({
   site: {
@@ -23,6 +23,8 @@ export default defineConfig({
     timeZone: "Asia/Shanghai",
     /** favicon 路径，支持站内路径与 http(s) URL */
     favicon: "/favicon.svg",
+    /** 可选：作者头像（站内路径 `/...` 或 `https://` 地址）；缺省时文末作者卡片回落为印章 */
+    // avatar: "/images/avatar.png",
     /** 页头与默认分享卡的印章字；建议只写一个字符，改成站名首字或自定义字 */
     sealText: "M",
     footer: {
@@ -53,10 +55,22 @@ export default defineConfig({
     perPage: 8,
     /** 首页「最近更新」条数 */
     recentCount: 3,
+    /**
+     * 可选：文章分享按钮配置（默认开启全部原生渠道）。
+     * 渠道可选："copy" / "x" / "weibo" / "native"。
+     */
+    // share: {
+    //   enabled: true,
+    //   channels: ["copy", "x", "weibo", "native"],
+    // },
+    /** 可选：是否在公开文章末尾显示作者卡片；默认 true */
+    // authorCard: true,
+    /** 可选：正文外链是否新窗口打开并附带安全 rel；默认 true */
+    // externalLinksNewTab: true,
   },
 
   /**
-   * 你的入口列表：首页贴纸条与关于页的联系入口都用它，顺序即展示顺序。
+   * 你的入口列表：用于首页贴纸条与文末作者卡片（不会显示在关于页），顺序即展示顺序。
    * RSS 与私密文章由模板固定追加，不用写在这里。
    *
    * `icon` 三种写法都认：
@@ -75,4 +89,35 @@ export default defineConfig({
     { label: "邮箱",    url: "mailto:yww130825@gmail.com", icon: "mail" },
     { label: "X", url: "https://x.com/lavie2048", icon: "x" }
   ],
+
+  /**
+   * 可选：评论系统配置（单选一个 provider："none" / "remark42" / "giscus"，缺省为 "none"）。
+   * 两种评论均只使用前端公开参数，统一配置在此处；CSP 白名单会在构建时自动放行对应域名。
+   */
+  // comments: {
+  //   provider: "remark42",
+  //   remark42: {
+  //     host: "https://comments.example.com",
+  //     siteId: "manga-paper",
+  //   },
+  // },
+  // comments: {
+  //   provider: "giscus",
+  //   giscus: {
+  //     repo: "owner/repo",
+  //     repoId: "R_kgDO...",
+  //     category: "Announcements",
+  //     categoryId: "DIC_kwDO...",
+  //     mapping: "pathname",
+  //     strict: false,
+  //     reactionsEnabled: true,
+  //     inputPosition: "top",
+  //     // lang: "zh-CN", // 缺省跟随 site.lang
+  //   },
+  // },
+
+  /** 可选：RSS 订阅配置（默认 false，仅输出 description 摘要） */
+  // rss: {
+  //   fullText: false,
+  // },
 });

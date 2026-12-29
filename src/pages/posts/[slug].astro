@@ -7,7 +7,9 @@ import TableOfContents from "../../components/TableOfContents.astro";
 import BackToTop from "../../components/BackToTop.astro";
 import Comments from "../../components/Comments.astro";
 import PrivateUnlock from "../../components/PrivateUnlock.astro";
-import { site, categoryColors } from "../../config";
+import PostFooterCard from "../../components/PostFooterCard.astro";
+import SeriesNav from "../../components/SeriesNav.astro";
+import { site, categoryColors, postShare, showAuthorCard } from "../../config";
 import { encryptText, getPrivatePassword, type EncryptedPayload } from "../../utils/crypto/private-crypto";
 import {
   getPublishedPosts,
@@ -15,12 +17,14 @@ import {
   getCategory,
   categoryUrl,
   tagUrl,
+  seriesUrl,
   postUrl,
 } from "../../utils/content/posts";
+import { getSeriesContext } from "../../utils/content/series";
 import { categoryColor } from "../../utils/content/category";
-import { estimateReadTime } from "../../utils/content/readtime";
+import { countWords, estimateReadTime } from "../../utils/content/readtime";
 import { formatDate } from "../../utils/content/format";
-import { blogPostingJsonLd, siteFacts } from "../../utils/content/structured-data";
+import { blogPostingJsonLd, breadcrumbJsonLd, siteFacts } from "../../utils/content/structured-data";
 import { postShareImage } from "../../utils/og/share";
 
 export async function getStaticPaths() {
@@ -37,12 +41,13 @@ export async function getStaticPaths() {
         post,
         prev: pubIdx >= 0 ? (publicOnly[pubIdx + 1] ?? null) : null,
         next: pubIdx >= 0 ? (publicOnly[pubIdx - 1] ?? null) : null,
+        seriesContext: post.data.private ? null : getSeriesContext(publicOnly, post),
       },
     };
   });
 }
 
-const { post, prev, next } = Astro.props;
+const { post, prev, next, seriesContext } = Astro.props;
 const { Content, headings } = await render(post);
 const category = getCategory(post);
 const categoryStickerColor = categoryColor(category, categoryColors);
@@ -63,20 +68,70 @@ const shareImage = postShareImage(
   { siteUrl: Astro.site, siteName: site.name },
 );
 
-const jsonLd = privatePayload
-  ? undefined
-  : blogPostingJsonLd(
-      {
-        url: new URL(postUrl(post), Astro.site).href,
-        title: post.data.title,
-        description: post.data.description,
-        published: post.data.date,
-        updated: post.data.updated,
-        section: category,
-        keywords: post.data.tags,
-      },
-      siteFacts(site, Astro.site),
-    );
+const canonicalUrl = new URL(postUrl(post), Astro.site).href;
+
+interface NavLinkItem {
+  readonly href: string;
+  readonly label: string;
+  readonly title: string;
+}
+
+const useSeriesNav = Boolean(seriesContext && seriesContext.total > 1);
+const navPrev: NavLinkItem | null = useSeriesNav && seriesContext
+  ? seriesContext.prev
+    ? { href: postUrl(seriesContext.prev), label: "← 系列上一篇", title: seriesContext.prev.data.title }
+    : null
+  : prev
+    ? { href: postUrl(prev), label: "← 上一篇", title: prev.data.title }
+    : null;
+const navNext: NavLinkItem | null = useSeriesNav && seriesContext
+  ? seriesContext.next
+    ? { href: postUrl(seriesContext.next), label: "系列下一篇 →", title: seriesContext.next.data.title }
+    : {
+        href: seriesUrl(seriesContext.name),
+        label: "系列目录 →",
+        title: `查看「${seriesContext.name}」全部 ${seriesContext.total} 篇`,
+      }
+  : next
+    ? { href: postUrl(next), label: "下一篇 →", title: next.data.title }
+    : null;
+
+const jsonLdSite = siteFacts(site, Astro.site);
+const isPublicPost = !privatePayload && !post.data.draft;
+const articleMeta = isPublicPost
+  ? {
+      published: post.data.date,
+      updated: post.data.updated,
+      author: site.author,
+      section: category,
+      tags: post.data.tags,
+    }
+  : undefined;
+
+const jsonLd = isPublicPost
+  ? [
+      blogPostingJsonLd(
+        {
+          url: canonicalUrl,
+          title: post.data.title,
+          description: post.data.description,
+          published: post.data.date,
+          updated: post.data.updated,
+          section: category,
+          keywords: post.data.tags,
+          image: shareImage.url,
+          wordCount: countWords(post.body ?? ""),
+          minutes,
+        },
+        jsonLdSite,
+      ),
+      breadcrumbJsonLd([
+        { name: site.name, url: new URL("/", Astro.site).href },
+        { name: category, url: new URL(categoryUrl(category), Astro.site).href },
+        { name: post.data.title, url: canonicalUrl },
+      ]),
+    ]
+  : undefined;
 ---
 
 <Base
@@ -84,10 +139,11 @@ const jsonLd = privatePayload
   description={privatePayload ? "这篇内容已加密" : post.data.description}
   noindex={!!privatePayload || post.data.draft}
   unlockCheck={!!privatePayload}
-  searchable={!privatePayload && !post.data.draft}
+  searchable={isPublicPost}
   structuredData={jsonLd}
   shareImage={shareImage}
   shareType="article"
+  articleMeta={articleMeta}
 >
   {import.meta.env.DEV && post.data.draft && (
     <div class="draft-banner">
@@ -115,6 +171,13 @@ const jsonLd = privatePayload
               {category}
             </a>
             {
+              seriesContext && (
+                <a class="sticker pink" href={seriesUrl(seriesContext.name)}>
+                  系列 · {seriesContext.name}
+                </a>
+              )
+            }
+            {
               post.data.tags.map((tag: string) => (
                 <a class="sticker blue" href={tagUrl(tag)}>
                   {tag}
@@ -131,28 +194,45 @@ const jsonLd = privatePayload
         </div>
 
         <article class="prose" data-pagefind-body>
-          {/* Pagefind 元数据需在 body 内：搜索结果卡片用它显示分类贴纸 */}
+          {/* Pagefind 元数据需在 body 内：搜索结果卡片用它显示分类贴纸与筛选 */}
           <span data-pagefind-meta="category" hidden>{category}</span>
           <span data-pagefind-meta="color" hidden>{categoryStickerColor}</span>
+          <span data-pagefind-filter="category" hidden>{category}</span>
+          {post.data.tags.map((tag: string) => (
+            <span data-pagefind-filter="tag" hidden>{tag}</span>
+          ))}
           <Content />
         </article>
 
+        <PostFooterCard
+          showAuthor={showAuthorCard}
+          share={{
+            enabled: postShare.enabled,
+            url: canonicalUrl,
+            title: post.data.title,
+            description: post.data.description,
+            channels: postShare.channels,
+          }}
+        />
+
+        {seriesContext && <SeriesNav context={seriesContext} />}
+
         <nav class="post-nav">
           {
-            prev ? (
-              <a class="nav-card" href={postUrl(prev)}>
-                <div class="lbl">← 上一篇</div>
-                <b>{prev.data.title}</b>
+            navPrev ? (
+              <a class="nav-card" href={navPrev.href}>
+                <div class="lbl">{navPrev.label}</div>
+                <b>{navPrev.title}</b>
               </a>
             ) : (
               <span />
             )
           }
           {
-            next && (
-              <a class="nav-card next" href={postUrl(next)}>
-                <div class="lbl">下一篇 →</div>
-                <b>{next.data.title}</b>
+            navNext && (
+              <a class="nav-card next" href={navNext.href}>
+                <div class="lbl">{navNext.label}</div>
+                <b>{navNext.title}</b>
               </a>
             )
           }
@@ -199,6 +279,10 @@ const jsonLd = privatePayload
 <script>
   import { initLightbox } from "../../scripts/lightbox";
   import { initCodeCopy } from "../../scripts/code-copy";
+  import { initPostShare } from "../../scripts/share";
+  import { initHeadingAnchors } from "../../scripts/heading-anchors";
   initLightbox();
   initCodeCopy();
+  initPostShare();
+  initHeadingAnchors();
 </script>

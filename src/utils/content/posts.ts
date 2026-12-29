@@ -1,4 +1,8 @@
 import { getCollection, type CollectionEntry } from "astro:content";
+import { buildAliasRedirects } from "./aliases.ts";
+import { getSeries } from "./series.ts";
+
+export { getSeries };
 
 export type BlogPost = CollectionEntry<"blog">;
 
@@ -6,10 +10,12 @@ export type BlogPost = CollectionEntry<"blog">;
 export type DatedPost = BlogPost & { data: BlogPost["data"] & { date: Date } };
 
 /**
- * slug = 文件名主体（不含目录与扩展名）。目录只作组织用途，不进 URL，
- * 因此全站 slug 必须唯一、合规。
+ * slug = frontmatter 显式 slug ?? 文件名主体（不含目录与扩展名）。
+ * 目录只作组织用途，不进 URL，因此全站 slug 必须唯一、合规。
  */
 export function getPostSlug(post: BlogPost): string {
+  const custom = post.data.slug?.trim();
+  if (custom) return custom;
   return post.id.split("/").pop() ?? post.id;
 }
 
@@ -24,6 +30,23 @@ const SLUG_FORBIDDEN = /^\d+$|[\\/?#]/;
 const TAXONOMY_FORBIDDEN = /[/?#]/;
 
 let printedCategories = false;
+
+/** 校验可选的系列元数据：禁空白、禁路由特殊字符、seriesOrder 必须配套 series */
+function assertValidSeries(post: BlogPost): void {
+  const rawSeries = post.data.series;
+  if (rawSeries !== undefined) {
+    const series = rawSeries.trim();
+    if (!series) {
+      throw new Error(`[content] 文章 "${post.id}" 的 series 不能为空白`);
+    }
+    if (TAXONOMY_FORBIDDEN.test(series)) {
+      throw new Error(`[content] 文章 "${post.id}" 的系列 "${series}" 含非法字符 / ? #`);
+    }
+  }
+  if (post.data.seriesOrder !== undefined && !rawSeries?.trim()) {
+    throw new Error(`[content] 文章 "${post.id}" 设置了 seriesOrder 但未填写 series`);
+  }
+}
 
 /** 构建期硬校验：任何违规直接抛错中止构建 */
 function assertValidPost(post: BlogPost): void {
@@ -47,9 +70,10 @@ function assertValidPost(post: BlogPost): void {
       throw new Error(`[content] 文章 "${post.id}" 的标签 "${tag}" 含非法字符 / ? #`);
     }
   }
+  assertValidSeries(post);
 }
 
-/** 同一 basename 出现在不同目录会造成 URL 冲突，构建期拦截 */
+/** 同一 slug 出现在不同文章会造成 URL 冲突；同时校验公开文章 aliases */
 function assertUniqueSlugs(posts: BlogPost[]): void {
   const seen = new Map<string, string>();
   for (const post of posts) {
@@ -60,6 +84,14 @@ function assertUniqueSlugs(posts: BlogPost[]): void {
     }
     seen.set(slug, post.id);
   }
+  const aliasEntries = posts
+    .filter((post) => !post.data.private && !post.data.draft)
+    .map((post) => ({
+      id: post.id,
+      canonicalPath: postUrl(post),
+      aliases: post.data.aliases,
+    }));
+  buildAliasRedirects(aliasEntries);
 }
 
 /**
@@ -145,6 +177,11 @@ export function categoryUrl(category: string): string {
 /** 标签页第 1 页的地址（第 2 页起 `<base>N/`） */
 export function tagUrl(tag: string): string {
   return `/tags/${toUrlSegment(tag)}/`;
+}
+
+/** 系列页第 1 页的地址（第 2 页起 `<base>N/`） */
+export function seriesUrl(series: string): string {
+  return `/series/${toUrlSegment(series)}/`;
 }
 
 export interface SiteStats {

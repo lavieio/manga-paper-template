@@ -18,13 +18,13 @@ Built with Astro, MangaPaper generates a fully static site, so you do not need t
 
 - **Comic-paper design:** Dotted background, hard borders, directional hard shadows, sticker labels, and light/dark themes.
 - **Self-hosted fonts:** Uses Maple Mono NF CN and generates font subsets from site content during the build, without relying on a third-party font CDN.
-- **Complete content organization:** Featured posts, a category index, tags, an explore hub, an archive timeline, drafts (previewable in dev), and pagination (8 posts per page by default).
-- **Explore hub and category index:** `/explore/` gathers category and tag entry points, and `/categories/` lists all categories. The all-posts page is a flat paginated feed; categories and tags are reached through the explore hub, and the main navigation stays at five items.
-- **Reading enhancements:** Table of contents with scroll highlighting, one-click code copying, PhotoSwipe image lightbox, and build-time image dimensions to help reduce layout shifts.
-- **Static full-text search:** Pagefind generates the search index at build time and supports Chinese queries.
+- **Complete content organization:** Featured posts, a category index, tags, series, an explore hub, an archive timeline, drafts (previewable in dev), and pagination (8 posts per page by default).
+- **Explore hub and category/series indexes:** `/explore/` gathers category, tag, and series entry points, `/categories/` lists all categories, and `/series/` lists multi-part series. The all-posts page is a flat paginated feed; categories, tags, and series are reached through the explore hub, and the main navigation stays at five items.
+- **Reading enhancements:** Table of contents with scroll highlighting, heading anchor copying, external link handling, one-click code copying, native post share buttons (copy link / X / Weibo / Web Share), author card below posts, PhotoSwipe image lightbox, and build-time image dimensions to help reduce layout shifts.
+- **Static full-text search:** Pagefind generates the search index at build time with Chinese support, `/` or `Ctrl/⌘ + K` shortcuts, URL query sync, category filters, and recent search history.
 - **SEO and sharing:** Generates a sitemap, RSS feed, and `robots.txt`, plus 1200 × 630 OG images for public posts. In production builds, drafts and private posts are excluded from public indexes and do not receive share images; drafts remain previewable under `npm run dev`.
 - **Private posts:** Content is encrypted with AES-256-GCM during the build; only ciphertext is published to the static site. Readers enter a password at `/private`, where content is decrypted in the browser.
-- **Optional integrations:** remark42 comments, Google Analytics 4, Google Search Console verification, and Vercel Web Analytics / Speed Insights.
+- **Optional integrations:** remark42 or Giscus comments (choose one), Google Analytics 4, Google Search Console verification, and Vercel Web Analytics / Speed Insights.
 - **Static-hosting friendly:** Supports Vercel and Cloudflare Pages, generating deployment configuration and security headers from environment variables.
 
 ## 🚀 Quick start
@@ -95,6 +95,7 @@ export default defineConfig({
     lang: "en-US",              // <html lang>, OG locale, RSS and JSON-LD
     timeZone: "Asia/Shanghai",  // Time zone for displayed dates
     favicon: "/favicon.svg",
+    // avatar: "/images/avatar.png", // Optional: author avatar; falls back to seal in the author card
     sealText: "M",              // Header / default share-card seal; defaults to the first character of the name
     footer: {
       copyright: "Copyright © {year} | All rights reserved.",
@@ -114,6 +115,8 @@ export default defineConfig({
   posts: {
     perPage: 8,       // Posts per listing page
     recentCount: 3,   // Number of recent posts on the homepage
+    // share: { enabled: true, channels: ["copy", "x", "weibo", "native"] }, // Optional: post share buttons
+    // authorCard: true,                                                     // Optional: author card below posts
   },
   socials: [
     { label: "GitHub", url: "https://github.com/you/repo", icon: "github", primary: true },
@@ -121,6 +124,22 @@ export default defineConfig({
     { label: "Weibo", url: "https://weibo.com/you", icon: "weibo" },
     { label: "Friends", url: "https://example.com", icon: "/icons/friend.svg" },
   ],
+  // comments: {
+  //   provider: "remark42", // Optional: "none" / "remark42" / "giscus"
+  //   remark42: {
+  //     host: "https://comments.example.com",
+  //     siteId: "manga-paper",
+  //   },
+  // },
+  // comments: {
+  //   provider: "giscus",
+  //   giscus: {
+  //     repo: "owner/repo",
+  //     repoId: "R_kgDO...",
+  //     category: "Announcements",
+  //     categoryId: "DIC_kwDO...",
+  //   },
+  // },
 });
 ```
 
@@ -130,10 +149,16 @@ export default defineConfig({
 | `site.author` / `site.bio` | Author and site description; also used as fallbacks for the About page description and default share-card copy |
 | `site.lang` / `site.timeZone` | HTML `lang`, OG locale, RSS and JSON-LD language / time zone for displayed dates; defaults to `zh-CN` / `Asia/Shanghai` |
 | `site.favicon` / `site.sealText` | Favicon path / header and default share-card seal; the seal defaults to the first character of the site name |
+| `site.avatar` | Optional: author avatar (site path `/...` or `https://` URL); falls back to the seal in the author card |
 | `site.footer` | `copyright` supports a `{year}` placeholder; `links[]` holds ICP / public-security filings or custom entries |
 | `categories.colors` | Optional category sticker-color overrides; unlisted categories are colored by a stable name hash |
 | `posts.perPage` / `posts.recentCount` | Posts per listing page / number of recent posts on the homepage |
-| `socials[]` | Homepage shortcuts, displayed in array order; `primary: true` highlights the main link. Set it on at most one item. |
+| `posts.share` | Optional: post share button config (`enabled` and `channels`: `copy` / `x` / `weibo` / `native`) |
+| `posts.authorCard` | Optional: whether to show the author card below public posts; defaults to `true` |
+| `posts.externalLinksNewTab` | Optional: open external links in a new tab with `rel="noopener noreferrer"`; defaults to `true` |
+| `rss.fullText` | Optional: include full post HTML in RSS feeds (defaults to `false` summary-only); category/tag feeds are generated automatically |
+| `socials[]` | Homepage shortcuts and author-card links, displayed in array order; `primary: true` highlights the main link. Set it on at most one item. |
+| `comments` | Optional: comment provider config (`provider`: `"none"` / `"remark42"` / `"giscus"`, defaults to `"none"`). Configure `comments.remark42` or `comments.giscus` right in `manga-paper.config.ts` |
 
 The `{year}` placeholder in `site.footer.copyright` is replaced with the current year in the site time zone. `site.footer.links` is intended for ICP / public-security filings or other footer entries; the row is not rendered when the list is empty.
 
@@ -143,7 +168,7 @@ Category sticker colors are chosen from an 8-color palette (`cyan` / `pink` / `y
 >
 > `site.timeZone` only affects displayed dates and the footer year. The `date` / `updated` injection hook runs independently and always uses `Asia/Shanghai`.
 
-`socials` controls **only the homepage shortcut bar**; these links are not shown on the About page. The template appends RSS automatically, so do not add it again. RSS and the private-post link are included in the footer by default.
+`socials` controls **the homepage shortcut bar and post-footer author card**; these links are not shown on the About page. The template appends RSS automatically, so do not add it again. RSS and the private-post link are included in the footer by default.
 
 ### Custom shortcut icons
 
@@ -182,7 +207,11 @@ Posts use Markdown with frontmatter metadata:
 ---
 title: Post title
 description: Summary used for SEO, RSS, and share cards
+slug: custom-slug       # Optional: custom URL slug; defaults to the filename stem
+aliases: [old-slug]     # Optional: 301 redirects from old URLs; add aliases before renaming files
 tags: [Engineering, Notes]
+series: Series Name      # Optional: group into a series with /series/ pages and in-post navigation
+seriesOrder: 1           # Optional: reading order inside the series (ascending int; falls back to date)
 featured: true           # Optional: include in the homepage featured carousel
 draft: false             # Optional: true previews in dev only; excluded from production builds
 private: false           # Optional: true encrypts the post as private content
@@ -191,6 +220,8 @@ cover: /images/cover.png # Optional: cover image
 
 Write your post here.
 ```
+
+`seriesOrder` requires `series`. Within a series, posts with `seriesOrder` come first in ascending order, followed by posts without it sorted chronologically (oldest first). Add old URLs to `aliases` before renaming a file or changing `slug` so 301 redirects are generated automatically.
 
 You normally do not need to update `date` or `updated` manually. Git hooks handle them based on commit messages:
 
@@ -243,7 +274,7 @@ stats: true
 
 The template derives a key with PBKDF2 (SHA-256, 600,000 iterations) and encrypts content with AES-256-GCM. The unlocked state is stored in browser `localStorage` for one hour by default; adjust it with `PUBLIC_UNLOCK_TTL_HOURS`.
 
-Private posts are excluded from public post listings, archives, tags, categories, RSS, the sitemap, and the search index. Related pages are also marked `noindex`.
+Private posts are excluded from public post listings, archives, tags, categories, series, RSS, the sitemap, and the search index. Related pages are also marked `noindex`.
 
 > **Security note:** Set the source repository containing real private posts to Private. `noindex` is a search-engine hint, not access control. Use a strong password and keep backups; the template cannot recover content if the password is lost.
 
@@ -257,7 +288,6 @@ Private posts are excluded from public post listings, archives, tags, categories
 | `PRIVATE_PASSWORD` | Password for private posts. The default `manga-paper` is for local previews only and must be replaced before launch. |
 | `PUBLIC_UNLOCK_TTL_HOURS` | How long the browser remembers the unlocked state, in hours. Defaults to `1`. |
 | `SKIP_REMOTE_IMAGE_SIZE` | Optional. Set to `1` to skip remote image-dimension probing during the build, useful offline or when image hosts are unreachable. |
-| `PUBLIC_REMARK42_HOST` / `PUBLIC_REMARK42_SITE_ID` | Optional. The remark42 comment section appears only when both are set. |
 | `PUBLIC_GA_MEASUREMENT_ID` | Optional. GA4 Measurement ID, such as `G-XXXXXXXXXX`. GA4 is not loaded when unset. |
 | `PUBLIC_GSC_VERIFICATION` | Optional. Google Search Console HTML meta verification value; not needed when verifying with a DNS TXT record. |
 | `PUBLIC_VERCEL_ANALYTICS` | Optional, Vercel only. Set to `1` to enable Web Analytics; also enable it in the Vercel project dashboard. |
@@ -265,7 +295,7 @@ Private posts are excluded from public post listings, archives, tags, categories
 
 ### Optional integrations
 
-- **remark42:** Enabled when both `PUBLIC_REMARK42_HOST` and `PUBLIC_REMARK42_SITE_ID` are set. Comments appear only on public posts.
+- **remark42 / Giscus comments:** Configure comments in one place under `comments` in `manga-paper.config.ts` (`provider`: `"none"` / `"remark42"` / `"giscus"`, defaults to `"none"`). Fill in `comments.remark42` (`host`, `siteId`) for remark42, or `comments.giscus` (`repo`, `repoId`, `category`, `categoryId`, etc.) for Giscus. CSP automatically allows the configured origin. Comments only render on public posts and follow the light/dark theme.
 - **Google Analytics 4:** Enabled by `PUBLIC_GA_MEASUREMENT_ID` and loaded only in production builds on pages not marked `noindex`. GA4 may use cookies; configure consent controls according to your audience and applicable laws.
 - **Google Search Console:** Verify with a DNS TXT record or an HTML meta tag. After verification, submit `https://your-domain/sitemap-index.xml`.
 - **Vercel Web Analytics / Speed Insights:** Available only on Vercel. The two options can be enabled independently. The template does not load their scripts unless enabled.

@@ -5,7 +5,7 @@
  */
 import Base from "../../../layouts/Base.astro";
 import ArticleList from "../../../components/ArticleList.astro";
-import { posts as postsConfig } from "../../../config";
+import { posts as postsConfig, site } from "../../../config";
 import { getPublishedPosts, tagUrl } from "../../../utils/content/posts";
 import type { GetStaticPathsOptions } from "astro";
 
@@ -23,11 +23,13 @@ export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
 }
 
 const { tag, page } = Astro.props;
+const feedHref = `${tagUrl(tag)}rss.xml`;
 ---
 
 <Base
   title={`标签 · ${tag}${page.currentPage === 1 ? "" : ` · 第 ${page.currentPage} 页`}`}
   description={`标签「${tag}」下的 ${page.total} 篇文章，按发布时间倒序。`}
+  extraFeeds={[{ title: `${site.name} · 标签：${tag}`, href: feedHref }]}
 >
   <ArticleList
     heading={tag}
