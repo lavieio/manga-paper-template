@@ -12,6 +12,7 @@ import { existsSync, rmSync, writeFileSync } from "node:fs";
 import userConfig from "../manga-paper.config.ts";
 import { collectPostRedirects } from "../src/plugins/private-slugs.ts";
 import { resolveCommentsConfig } from "../src/utils/content/comments.ts";
+import { resolveEngagementConfig } from "../src/utils/content/engagement.ts";
 import { loadEnvFiles } from "../src/utils/env/load-env.ts";
 import {
   buildHeaderRules,
@@ -35,6 +36,7 @@ if (!existsSync(DIST)) {
 const comments = resolveCommentsConfig(userConfig.comments, {
   defaultLang: userConfig.site.lang,
 });
+const engagement = resolveEngagementConfig(userConfig.engagement);
 
 const remark42Host = comments.provider === "remark42" ? comments.host : undefined;
 const remark42Origin = cspOrigin(remark42Host);
@@ -49,7 +51,15 @@ if (rawGa?.trim() && !gaMeasurementId) {
 
 writeFileSync(
   DIST_HEADERS,
-  renderHeadersFile(buildHeaderRules({ remark42Host, giscusEnabled, gaMeasurementId: rawGa })),
+  renderHeadersFile(
+    buildHeaderRules({
+      remark42Host,
+      giscusEnabled,
+      gaMeasurementId: rawGa,
+      viewsProvider: engagement.views.provider,
+      newsletterActionOrigin: engagement.newsletter.actionOrigin,
+    }),
+  ),
 );
 
 const commentSummary =
@@ -58,6 +68,9 @@ const commentSummary =
     : remark42Origin
       ? `，CSP 已放行 remark42：${remark42Origin}`
       : "，未启用评论";
+const engagementSummary =
+  (engagement.views.origin ? `，CSP 已放行访问量：${engagement.views.origin}` : "") +
+  (engagement.newsletter.actionOrigin ? `，CSP 已放行订阅表单：${engagement.newsletter.actionOrigin}` : "");
 
 const redirects = collectPostRedirects();
 if (redirects.length > 0) {
@@ -69,6 +82,7 @@ if (redirects.length > 0) {
 console.log(
   `[deploy] 已生成 ${DIST_HEADERS}` +
     commentSummary +
+    engagementSummary +
     (gaMeasurementId ? `，CSP 已放行 GA4：${gaMeasurementId}` : "，未配置 GA4") +
     (redirects.length > 0 ? `；已生成 ${DIST_REDIRECTS}（${redirects.length} 条 301）` : ""),
 );

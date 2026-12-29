@@ -1,0 +1,98 @@
+---
+/**
+ * 文章本地点赞按钮（仅当 `engagement.likes.provider === "local"` 时渲染）。
+ *
+ * 点赞状态仅保存在访客浏览器 localStorage，无外部请求。
+ */
+import { engagement, ui } from "../config";
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const enabled = engagement.likes.provider === "local";
+---
+
+{
+  enabled && (
+    <div class="post-likes-row">
+      <button
+        class="like-btn"
+        type="button"
+        data-like-btn
+        data-like-slug={slug}
+        data-label-like={ui.engagement.likeLabel}
+        data-label-liked={ui.engagement.likedLabel}
+        data-aria-like={ui.engagement.likeAria}
+        data-aria-liked={ui.engagement.likedAria}
+        aria-pressed="false"
+        aria-label={ui.engagement.likeAria}
+      >
+        <svg class="heart-ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+          <path
+            d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+            fill="currentColor"
+          />
+        </svg>
+        <span data-like-label>{ui.engagement.likeLabel}</span>
+      </button>
+    </div>
+  )
+}
+
+{
+  enabled && (
+    <script>
+      import { initLikes } from "../scripts/likes";
+      initLikes();
+      document.addEventListener("astro:page-load", initLikes);
+    </script>
+  )
+}
+
+<style>
+  .post-likes-row {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1.5px dashed var(--ink-soft);
+    display: flex;
+    justify-content: flex-start;
+  }
+  .like-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 5px 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--paper);
+    border: 2.5px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    cursor: pointer;
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.12s ease,
+      background-color 0.12s ease,
+      color 0.12s ease;
+  }
+  .like-btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .like-btn.is-liked {
+    background: var(--red);
+    color: var(--on-dark-fill);
+  }
+  .heart-ico {
+    flex: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .like-btn {
+      transition: none;
+    }
+  }
+</style>

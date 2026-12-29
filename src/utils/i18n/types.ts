@@ -191,6 +191,7 @@ export interface UiMessages {
     readonly localSearchHistory: string;
     readonly localPrivateKey: string;
     readonly localConsent: string;
+    readonly localLikes: string;
     readonly analyticsHeading: string;
     readonly analyticsGaOn: string;
     readonly analyticsGaConsentNote: string;
@@ -200,6 +201,11 @@ export interface UiMessages {
     readonly commentsRemark42: (origin: string) => string;
     readonly commentsGiscus: string;
     readonly commentsNone: string;
+    readonly engagementHeading: string;
+    readonly engagementViews: (provider: string, origin: string) => string;
+    readonly engagementLikes: string;
+    readonly engagementNewsletter: (host: string) => string;
+    readonly engagementNone: string;
     readonly consentHeading: string;
     readonly consentStatusLabel: string;
     readonly consentGranted: string;
@@ -212,5 +218,19 @@ export interface UiMessages {
     readonly aboutHeading: string;
     readonly aboutBody: string;
     readonly aboutLink: string;
+  };
+  readonly engagement: {
+    readonly viewsLabel: string;
+    readonly likeLabel: string;
+    readonly likedLabel: string;
+    readonly likeAria: string;
+    readonly likedAria: string;
+    readonly newsletterTag: string;
+    readonly newsletterTitle: string;
+    readonly newsletterDesc: string;
+    readonly newsletterEmailLabel: string;
+    readonly newsletterPlaceholder: string;
+    readonly newsletterSubmit: string;
+    readonly newsletterPrivacy: (host: string) => string;
   };
 }

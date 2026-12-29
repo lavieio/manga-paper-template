@@ -128,4 +128,19 @@ export default defineConfig({
   //   consent: false,        // 设为 true 后，仅在访客主动同意后才加载 GA4
   //   showFooterLink: false, // 设为 true 后，在页脚显示 /privacy/ 隐私说明入口
   // },
+
+  /** 可选：互动组件配置（默认全部为 "none"，零第三方请求） */
+  // engagement: {
+  //   views: {
+  //     provider: "vercount", // "none" / "vercount" / "busuanzi"
+  //   },
+  //   likes: {
+  //     provider: "local",    // "none" / "local"（仅存浏览器 localStorage）
+  //   },
+  //   newsletter: {
+  //     provider: "buttondown", // "none" / "buttondown" / "custom"
+  //     buttondown: { username: "your-handle" },
+  //     // custom: { action: "https://example.com/subscribe", emailField: "email" },
+  //   },
+  // },
 });

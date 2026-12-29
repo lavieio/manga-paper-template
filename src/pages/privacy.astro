@@ -3,6 +3,7 @@ import "../styles/prose.css";
 import Base from "../layouts/Base.astro";
 import {
   comments,
+  engagement,
   isAnalyticsEnabled,
   isVercelInsightsEnabled,
   privacy,
@@ -13,6 +14,12 @@ import { cspOrigin } from "../utils/deploy/deploy-policy";
 const remark42Origin =
   comments.provider === "remark42" ? cspOrigin(comments.host) ?? comments.host : null;
 const showConsentControls = isAnalyticsEnabled && privacy.consent;
+const hasLikes = engagement.likes.provider === "local";
+const hasViews = engagement.views.provider !== "none" && engagement.views.origin !== null;
+const newsletterHost = engagement.newsletter.actionOrigin
+  ? new URL(engagement.newsletter.actionOrigin).host
+  : null;
+const hasAnyEngagement = hasLikes || hasViews || newsletterHost !== null;
 ---
 
 <Base title={ui.privacy.pageTitle} description={ui.privacy.pageDesc}>
@@ -29,6 +36,7 @@ const showConsentControls = isAnalyticsEnabled && privacy.consent;
       <li>{ui.privacy.localSearchHistory}</li>
       <li>{ui.privacy.localPrivateKey}</li>
       {showConsentControls && <li>{ui.privacy.localConsent}</li>}
+      {hasLikes && <li>{ui.privacy.localLikes}</li>}
     </ul>
 
     <h2>{ui.privacy.analyticsHeading}</h2>
@@ -58,6 +66,21 @@ const showConsentControls = isAnalyticsEnabled && privacy.consent;
             : ui.privacy.commentsNone
       }
     </p>
+
+    <h2>{ui.privacy.engagementHeading}</h2>
+    {
+      hasAnyEngagement ? (
+        <ul>
+          {hasViews && engagement.views.origin && (
+            <li>{ui.privacy.engagementViews(engagement.views.provider, engagement.views.origin)}</li>
+          )}
+          {hasLikes && <li>{ui.privacy.engagementLikes}</li>}
+          {newsletterHost && <li>{ui.privacy.engagementNewsletter(newsletterHost)}</li>}
+        </ul>
+      ) : (
+        <p>{ui.privacy.engagementNone}</p>
+      )
+    }
 
     <h2>{ui.privacy.consentHeading}</h2>
     {
