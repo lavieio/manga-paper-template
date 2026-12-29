@@ -199,6 +199,8 @@ export default defineConfig({
 ---
 title: 文章标题
 description: 用于 SEO、RSS 和分享卡片的摘要
+slug: custom-slug       # 可选：自定义 URL slug，缺省取文件名主体
+aliases: [old-slug]     # 可选：旧链接 301 重定向；改文件名前先加 alias 保护收录
 tags: [技术, 随笔]
 series: 系列名称         # 可选：归入同系列连载，生成 /series/ 与文章内目录导航
 seriesOrder: 1          # 可选：系列内阅读顺序（整数，升序；缺省按发布日期升序）
@@ -211,7 +213,7 @@ cover: /images/cover.png # 可选：封面图片
 正文从这里开始。
 ```
 
-`seriesOrder` 必须与 `series` 配套填写；同一系列内有 `seriesOrder` 的文章排在前面并按数值升序，未填写的按发布日期从早到晚排列。
+`seriesOrder` 必须与 `series` 配套填写；同一系列内有 `seriesOrder` 的文章排在前面并按数值升序，未填写的按发布日期从早到晚排列。修改文章文件名或 `slug` 前，请先在 `aliases` 中保留旧地址以自动生成 301 重定向。
 
 `date` 和 `updated` 通常无需手动维护，Git hooks 会根据提交信息处理：
 

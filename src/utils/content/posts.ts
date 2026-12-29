@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from "astro:content";
+import { buildAliasRedirects } from "./aliases.ts";
 import { getSeries } from "./series.ts";
 
 export { getSeries };
@@ -9,10 +10,12 @@ export type BlogPost = CollectionEntry<"blog">;
 export type DatedPost = BlogPost & { data: BlogPost["data"] & { date: Date } };
 
 /**
- * slug = 文件名主体（不含目录与扩展名）。目录只作组织用途，不进 URL，
- * 因此全站 slug 必须唯一、合规。
+ * slug = frontmatter 显式 slug ?? 文件名主体（不含目录与扩展名）。
+ * 目录只作组织用途，不进 URL，因此全站 slug 必须唯一、合规。
  */
 export function getPostSlug(post: BlogPost): string {
+  const custom = post.data.slug?.trim();
+  if (custom) return custom;
   return post.id.split("/").pop() ?? post.id;
 }
 
@@ -70,7 +73,7 @@ function assertValidPost(post: BlogPost): void {
   assertValidSeries(post);
 }
 
-/** 同一 basename 出现在不同目录会造成 URL 冲突，构建期拦截 */
+/** 同一 slug 出现在不同文章会造成 URL 冲突；同时校验公开文章 aliases */
 function assertUniqueSlugs(posts: BlogPost[]): void {
   const seen = new Map<string, string>();
   for (const post of posts) {
@@ -81,6 +84,14 @@ function assertUniqueSlugs(posts: BlogPost[]): void {
     }
     seen.set(slug, post.id);
   }
+  const aliasEntries = posts
+    .filter((post) => !post.data.private && !post.data.draft)
+    .map((post) => ({
+      id: post.id,
+      canonicalPath: postUrl(post),
+      aliases: post.data.aliases,
+    }));
+  buildAliasRedirects(aliasEntries);
 }
 
 /**
