@@ -319,7 +319,6 @@ private: false
 | `PRIVATE_PASSWORD` | 私密文章加密密码；默认值只适合本地预览，正式上线前应更换为强密码 |
 | `PUBLIC_UNLOCK_TTL_HOURS` | 浏览器记住解锁状态的时长，单位为小时，默认 1 |
 | `SKIP_REMOTE_IMAGE_SIZE` | 可选。设为 `1` 后跳过构建期的外链图片尺寸探测 |
-| `PUBLIC_REMARK42_HOST` / `PUBLIC_REMARK42_SITE_ID` | 可选。两项均配置后才会渲染评论区 |
 | `PUBLIC_GA_MEASUREMENT_ID` | 可选。Google Analytics 4 的 Measurement ID |
 | `PUBLIC_GSC_VERIFICATION` | 可选。Google Search Console 的 HTML 标记验证值 |
 | `PUBLIC_VERCEL_ANALYTICS` / `PUBLIC_VERCEL_SPEED_INSIGHTS` | 可选，仅适用于 Vercel；设为 `1` 后启用对应的观测功能 |
@@ -327,6 +326,8 @@ private: false
 其中，`PRIVATE_PASSWORD` 只在使用私密文章功能时尤其重要。项目在未设置该变量时会回退到默认密码 `manga-paper`，并在构建时给出警告；正式上线时不要继续使用默认值。
 
 `PUBLIC_GSC_VERIFICATION` 用于 HTML 标记验证。如果你选择通过 DNS TXT 记录验证域名，则需要在域名服务商处完成相应配置，不必为了这一验证方式额外设置 HTML 标记。
+
+评论系统（remark42 / Giscus）均只使用前端公开参数，不再通过环境变量配置，统一在 `manga-paper.config.ts` 的 `comments` 字段中选择 `provider` 并填写对应参数；构建时 CSP 会自动放行对应域名。
 
 ### 为什么 `SITE_URL` 必须填写正确
 
