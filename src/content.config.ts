@@ -11,6 +11,10 @@ const blog = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    /** 可选：自定义 URL slug（缺省取文件名主体） */
+    slug: z.string().optional(),
+    /** 可选：旧链接 alias 列表，构建期生成 301 重定向 */
+    aliases: z.array(z.string()).default([]),
     // 草稿允许无 date；发布文章若无 date 时由 getPublishedPosts() 兜底并警告
     date: z.coerce.date().optional(),
     updated: z.coerce.date().optional(),

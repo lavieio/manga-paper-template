@@ -8,19 +8,22 @@
  *
  * 挂在 `npm run build` 的 `astro build` 之后（Astro 会清空 dist/）。
  */
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, rmSync, writeFileSync } from "node:fs";
 import userConfig from "../manga-paper.config.ts";
+import { collectPostRedirects } from "../src/plugins/private-slugs.ts";
 import { resolveCommentsConfig } from "../src/utils/content/comments.ts";
 import { loadEnvFiles } from "../src/utils/env/load-env.ts";
 import {
   buildHeaderRules,
   cspOrigin,
   renderHeadersFile,
+  renderRedirectsFile,
 } from "../src/utils/deploy/deploy-policy.ts";
 import { parseGaMeasurementId } from "../src/utils/env/analytics.ts";
 
 const DIST = "dist";
 const DIST_HEADERS = `${DIST}/_headers`;
+const DIST_REDIRECTS = `${DIST}/_redirects`;
 
 loadEnvFiles();
 
@@ -64,8 +67,16 @@ const commentSummary =
       ? `，CSP 已放行 remark42：${remark42Origin}`
       : "，未启用评论";
 
+const redirects = collectPostRedirects();
+if (redirects.length > 0) {
+  writeFileSync(DIST_REDIRECTS, renderRedirectsFile(redirects));
+} else {
+  rmSync(DIST_REDIRECTS, { force: true });
+}
+
 console.log(
   `[deploy] 已生成 ${DIST_HEADERS}` +
     commentSummary +
-    (gaMeasurementId ? `，CSP 已放行 GA4：${gaMeasurementId}` : "，未配置 GA4"),
+    (gaMeasurementId ? `，CSP 已放行 GA4：${gaMeasurementId}` : "，未配置 GA4") +
+    (redirects.length > 0 ? `；已生成 ${DIST_REDIRECTS}（${redirects.length} 条 301）` : ""),
 );

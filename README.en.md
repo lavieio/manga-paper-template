@@ -199,6 +199,8 @@ Posts use Markdown with frontmatter metadata:
 ---
 title: Post title
 description: Summary used for SEO, RSS, and share cards
+slug: custom-slug       # Optional: custom URL slug; defaults to the filename stem
+aliases: [old-slug]     # Optional: 301 redirects from old URLs; add aliases before renaming files
 tags: [Engineering, Notes]
 series: Series Name      # Optional: group into a series with /series/ pages and in-post navigation
 seriesOrder: 1           # Optional: reading order inside the series (ascending int; falls back to date)
@@ -211,7 +213,7 @@ cover: /images/cover.png # Optional: cover image
 Write your post here.
 ```
 
-`seriesOrder` requires `series`. Within a series, posts with `seriesOrder` come first in ascending order, followed by posts without it sorted chronologically (oldest first).
+`seriesOrder` requires `series`. Within a series, posts with `seriesOrder` come first in ascending order, followed by posts without it sorted chronologically (oldest first). Add old URLs to `aliases` before renaming a file or changing `slug` so 301 redirects are generated automatically.
 
 You normally do not need to update `date` or `updated` manually. Git hooks handle them based on commit messages:
 

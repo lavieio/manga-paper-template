@@ -13,6 +13,13 @@
  * CSP 目前是 Report-Only（只上报不拦），观察期结束、白名单补齐后再去掉 -Report-Only 强制。
  */
 import { GA_COLLECT_ORIGINS, GA_SCRIPT_ORIGIN, parseGaMeasurementId } from "../env/analytics.ts";
+import type { RedirectRule } from "../content/aliases.ts";
+
+export interface VercelRedirectRule {
+  readonly source: string;
+  readonly destination: string;
+  readonly permanent: true;
+}
 
 export const REPORT_ONLY_CSP = "Content-Security-Policy-Report-Only";
 export const ENFORCING_CSP = "Content-Security-Policy";
@@ -212,4 +219,24 @@ export function toVercelHeaders(rules: readonly HeaderRule[]): VercelHeaderRule[
 /** splat → Vercel 的正则写法（语义一样，只是语法不同） */
 export function toVercelSource(source: string): string {
   return source.split("*").join("(.*)");
+}
+
+const REDIRECTS_DOC = [
+  "# 旧链接 alias 301 重定向（Cloudflare Pages / Netlify 语法）",
+  "# ⚠️ 本文件由 `node scripts/build-deploy-config.ts` 生成，改这里会被下次构建覆盖——",
+  "#    要增删规则请改对应文章的 frontmatter `aliases`。",
+].join("\n");
+
+/** `_redirects`：每行 `<source> <destination> 301` */
+export function renderRedirectsFile(rules: readonly RedirectRule[]): string {
+  const body = rules.map((rule) => `${rule.source} ${rule.destination} ${rule.status}`).join("\n");
+  return `${REDIRECTS_DOC}\n\n${body}\n`;
+}
+
+export function toVercelRedirects(rules: readonly RedirectRule[]): VercelRedirectRule[] {
+  return rules.map((rule) => ({
+    source: rule.source,
+    destination: rule.destination,
+    permanent: true,
+  }));
 }

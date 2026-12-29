@@ -14,8 +14,13 @@
  * 装了只是编辑器里多一层类型提示。
  */
 import userConfig from "./manga-paper.config.ts";
+import { collectPostRedirects } from "./src/plugins/private-slugs.ts";
 import { resolveCommentsConfig } from "./src/utils/content/comments.ts";
-import { buildHeaderRules, toVercelHeaders } from "./src/utils/deploy/deploy-policy.ts";
+import {
+  buildHeaderRules,
+  toVercelHeaders,
+  toVercelRedirects,
+} from "./src/utils/deploy/deploy-policy.ts";
 import { loadEnvFiles } from "./src/utils/env/load-env.ts";
 
 // Vercel 构建时环境变量已经注入（优先级更高），这里负责本机 / 其他 CI 退回读 .env
@@ -45,4 +50,5 @@ export const config = {
       gaMeasurementId: process.env.PUBLIC_GA_MEASUREMENT_ID,
     }),
   ),
+  redirects: toVercelRedirects(collectPostRedirects()),
 };
