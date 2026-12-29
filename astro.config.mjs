@@ -1,6 +1,7 @@
 import { defineConfig } from "astro/config";
 import { rehypeHeadingIds, unified } from "@astrojs/markdown-remark";
 import sitemap from "@astrojs/sitemap";
+import mdx from "@astrojs/mdx";
 import rehypeImageSize from "./src/plugins/rehype-image-size.ts";
 import rehypeCodeCopy from "./src/plugins/rehype-code-copy.ts";
 import rehypeTableHeaders from "./src/plugins/rehype-table-headers.ts";
@@ -41,6 +42,7 @@ export default defineConfig({
   // 拒绝占位域名的构建前检查在 scripts/preflight.ts，挂在 npm run build 链上。
   site: siteUrl,
   integrations: [
+    mdx(),
     sitemap({
       filter: (page) => {
         // 路径是百分号编码的（中文 slug），需解码后再与文件名比较

@@ -202,7 +202,7 @@ Run these commands from the project root:
 
 Store posts in `src/content/blog/`. **The first-level directory is the category, and the filename becomes the URL slug.** For example, `src/content/blog/tech/hello-world.md` belongs to the `tech` category.
 
-Posts use Markdown with frontmatter metadata:
+Posts use Markdown or MDX (`.md` / `.mdx`) with frontmatter metadata. `.mdx` posts can import and render Astro components directly while remaining compatible with private encryption, Pagefind search, font subsetting, and full-text RSS:
 
 ```yaml
 ---

@@ -8,18 +8,18 @@
  */
 import "../styles/prose.css";
 import { getEntry, render } from "astro:content";
-import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { createContentContainer } from "../utils/content/container";
 import Base from "../layouts/Base.astro";
 import { site } from "../config";
 import { getPublishedPosts, siteStats } from "../utils/content/posts";
 import { CUSTOM_SCOPE_CLASS, scopeCustomStyles } from "../utils/content/about";
 
 const entry = await getEntry("pages", "about");
-if (!entry) throw new Error("[about] 缺少 src/content/pages/about.md");
+if (!entry) throw new Error("[about] 缺少 src/content/pages/about.md（或 about.mdx）");
 
 const { Content } = await render(entry);
 // 拿渲染后的 HTML 字符串，才能把用户写的 <style> 包进 @scope
-const container = await AstroContainer.create();
+const container = await createContentContainer();
 const body = scopeCustomStyles(await container.renderToString(Content));
 
 const { title, description, prose, stats: showStats } = entry.data;

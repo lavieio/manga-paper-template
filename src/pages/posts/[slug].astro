@@ -1,7 +1,7 @@
 ---
 import "../../styles/prose.css";
 import { render } from "astro:content";
-import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { createContentContainer } from "../../utils/content/container";
 import Base from "../../layouts/Base.astro";
 import TableOfContents from "../../components/TableOfContents.astro";
 import BackToTop from "../../components/BackToTop.astro";
@@ -56,7 +56,7 @@ const minutes = estimateReadTime(post.body ?? "");
 // 私密文章：构建期加密正文——同一条渲染管线，只存密文
 let privatePayload: EncryptedPayload | null = null;
 if (post.data.private) {
-  const container = await AstroContainer.create();
+  const container = await createContentContainer();
   const html = await container.renderToString(Content);
   privatePayload = await encryptText(html, getPrivatePassword(post.id));
 }

@@ -1,7 +1,7 @@
 import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
 import { render } from "astro:content";
-import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { createContentContainer } from "./container";
 import { site } from "../../config";
 import { toRssLanguage } from "../site/locale";
 import { getCategory, postUrl, type DatedPost } from "./posts";
@@ -17,7 +17,7 @@ export interface BuildRssOptions {
 
 async function renderPostHtml(
   post: DatedPost,
-  container: AstroContainer,
+  container: Awaited<ReturnType<typeof createContentContainer>>,
   siteUrl: URL | undefined,
 ): Promise<string> {
   const { Content } = await render(post);
@@ -33,7 +33,7 @@ export async function buildRssResponse({
   posts,
   fullText,
 }: BuildRssOptions): Promise<Response> {
-  const container = fullText ? await AstroContainer.create() : null;
+  const container = fullText ? await createContentContainer() : null;
   const siteUrl = context.site;
   const lastBuild = new Date();
 

@@ -202,7 +202,7 @@ export default defineConfig({
 
 文章存放在 `src/content/blog/` 下。**一级子目录名就是分类，文件名就是 URL slug**。例如 `src/content/blog/tech/hello-world.md` 会归入 `tech` 分类。
 
-文章使用 Markdown，并通过 frontmatter 设置元信息：
+文章使用 Markdown 或 MDX（`.md` / `.mdx`），并通过 frontmatter 设置元信息；`.mdx` 可直接导入并渲染 Astro 组件，同样兼容私密加密、Pagefind 搜索、字体子集与全文 RSS：
 
 ```yaml
 ---

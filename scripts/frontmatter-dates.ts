@@ -105,7 +105,7 @@ interface StagedFile {
 }
 
 function isBlogPost(path: string): boolean {
-  return path.startsWith(CONTENT_DIR) && path.endsWith(".md");
+  return path.startsWith(CONTENT_DIR) && /\.(?:md|mdx)$/i.test(path);
 }
 
 function parseNameStatus(out: string): StagedFile[] {
