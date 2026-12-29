@@ -76,7 +76,7 @@ function collectGallery(images: HTMLImageElement[], clicked: HTMLImageElement): 
     }
     if (img === clicked) index = items.length;
     items.push({
-      src: img.dataset.pswpSrc || img.currentSrc || img.src,
+      src: img.currentSrc || img.src,
       width,
       height,
       alt: img.alt || undefined,
