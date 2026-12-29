@@ -23,6 +23,7 @@ export interface ResolvedSiteConfig {
   readonly lang: string;
   readonly timeZone: string;
   readonly favicon: string;
+  readonly avatar: string | null;
   readonly sealText: string;
   readonly footer: ResolvedFooterConfig;
 }
@@ -33,6 +34,7 @@ const DEFAULT_LANG = "zh-CN";
 const DEFAULT_TIME_ZONE = "Asia/Shanghai";
 const DEFAULT_FAVICON = "/favicon.svg";
 const HTTP_URL = /^https?:\/\//i;
+const HTTPS_URL = /^https:\/\//i;
 /** BCP 47 的宽松形态：语言 + 可选子标签；拒绝 zh_CN 这类下划线写法 */
 const LANGUAGE_TAG = /^[a-z]{2,8}(?:-[a-z0-9]{1,8})*$/i;
 
@@ -74,6 +76,19 @@ function resolveFooter(footer: SiteFooterConfig | undefined): ResolvedFooterConf
   return { copyright, links };
 }
 
+function resolveAvatar(value: string | undefined): string | null {
+  const avatar = optionalText(value);
+  if (!avatar) return null;
+  if (/\s/.test(avatar)) throw new Error(`[site] avatar 不能包含空白字符：「${avatar}」`);
+  if (avatar.includes("..") || avatar.startsWith("//")) {
+    throw new Error(`[site] avatar 路径不合法：「${avatar}」`);
+  }
+  if (!avatar.startsWith("/") && !HTTPS_URL.test(avatar)) {
+    throw new Error(`[site] avatar 必须是站内路径（/...）或 https:// 地址：「${avatar}」`);
+  }
+  return avatar;
+}
+
 export function resolveSiteConfig(site: SiteIdentityConfig): ResolvedSiteConfig {
   const name = requiredText(site.name, "name");
   const lang = optionalText(site.lang) ?? DEFAULT_LANG;
@@ -95,6 +110,7 @@ export function resolveSiteConfig(site: SiteIdentityConfig): ResolvedSiteConfig 
     lang,
     timeZone,
     favicon,
+    avatar: resolveAvatar(site.avatar),
     sealText: firstCharacter(optionalText(site.sealText) ?? name),
     footer: resolveFooter(site.footer),
   };

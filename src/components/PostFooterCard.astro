@@ -1,0 +1,56 @@
+---
+/**
+ * 文末尾注合体卡：把「作者信息」与「分享栏」收纳进同一张稿纸卡片，
+ * 避免文末多个粗黑边大框连排造成的视觉压迫。
+ */
+import AuthorCard from "./AuthorCard.astro";
+import PostShare from "./PostShare.astro";
+import type { ShareChannel } from "../types/config";
+
+interface Props {
+  showAuthor: boolean;
+  share: {
+    readonly enabled: boolean;
+    readonly url: string;
+    readonly title: string;
+    readonly description: string;
+    readonly channels: readonly ShareChannel[];
+  };
+}
+
+const { showAuthor, share } = Astro.props;
+const visible = showAuthor || share.enabled;
+---
+
+{
+  visible && (
+    <div class="post-colophon">
+      {showAuthor && <AuthorCard embedded />}
+      {share.enabled && (
+        <PostShare
+          embedded
+          separated={showAuthor}
+          url={share.url}
+          title={share.title}
+          description={share.description}
+          channels={share.channels}
+        />
+      )}
+    </div>
+  )
+}
+
+<style>
+  .post-colophon {
+    margin-top: 48px;
+    padding: 18px 20px;
+    border: 3px solid var(--ink);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  @media (max-width: 640px) {
+    .post-colophon {
+      padding: 14px 16px;
+    }
+  }
+</style>

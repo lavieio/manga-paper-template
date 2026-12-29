@@ -59,6 +59,8 @@ export interface SiteIdentityConfig {
   readonly timeZone?: string;
   /** favicon 路径，默认 `/favicon.svg`；支持站内绝对路径与 http(s) URL */
   readonly favicon?: string;
+  /** 可选：作者头像（站内路径 `/...` 或 `https://` URL）；缺省时在文末作者卡片回落为印章 */
+  readonly avatar?: string;
   /** 页头与默认分享卡的印章字，默认取站名首字；建议只写一个字符 */
   readonly sealText?: string;
   /** 页脚版权与附加链接；缺省沿用模板原来的版权文案，不附加链接 */
@@ -68,6 +70,17 @@ export interface SiteIdentityConfig {
 export interface CategoryConfig {
   /** 可选：把分类固定到某个贴纸色；未列出的分类按名称稳定取色 */
   readonly colors?: Readonly<Record<string, StickerColor>>;
+}
+
+/** 文章分享渠道（全部走原生链接 / 浏览器 API，不引入第三方 SDK） */
+export type ShareChannel = "copy" | "x" | "weibo" | "native";
+
+/** 文章分享按钮配置 */
+export interface PostShareConfig {
+  /** 是否显示文章分享栏；默认 true */
+  readonly enabled?: boolean;
+  /** 显示的渠道及顺序；默认 ["copy", "x", "weibo", "native"] */
+  readonly channels?: readonly ShareChannel[];
 }
 
 export interface MangaPaperConfig {
@@ -81,12 +94,16 @@ export interface MangaPaperConfig {
     readonly perPage: number;
     /** 首页「最近更新」条数 */
     readonly recentCount: number;
+    /** 可选：文章分享按钮配置（默认启用全部原生渠道） */
+    readonly share?: PostShareConfig;
+    /** 可选：是否在公开文章末尾显示作者卡片；默认 true */
+    readonly authorCard?: boolean;
   };
   /**
    * 站点主人的入口列表，顺序即展示顺序。
    *
-   * 只有首页贴纸条用它；RSS 由模板固定追加在末尾，不写在这里
-   * （见 `src/config.ts` 的 `homeSocials`）。
+   * 用于首页贴纸条与文末作者卡片（不会显示在关于页）；RSS 由模板固定追加在末尾，
+   * 不写在这里（见 `src/config.ts` 的 `homeSocials`）。
    */
   readonly socials: readonly Social[];
 }
