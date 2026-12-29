@@ -23,7 +23,11 @@
     "@vercel/speed-insights": "^2.0.0",
     "astro": "^7.3.2",
     "image-size": "^2.0.4",
-    "photoswipe": "^5.4.4"
+    "katex": "^0.19.4",
+    "mermaid": "^13.0.0",
+    "photoswipe": "^5.4.4",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",

@@ -254,6 +254,11 @@ console.log(a + b);
 > 这里支持**嵌套列表**、行内代码与代码块。
 ```
 
+### 数学公式与 Mermaid 图表
+
+- **数学公式（KaTeX）**：支持行内 `$E=mc^2$` 与块级 `$$...$$`，仅在包含公式的文章页按需加载样式。
+- **Mermaid 图表**：使用 ```` ```mermaid ```` 围栏代码块，客户端懒加载渲染并自动跟随明暗主题；无 JS 或渲染失败时保留源码。
+
 ## 📄 自定义关于页
 
 关于页正文位于 `src/content/pages/about.md`。它是内容文件，可使用 Markdown、HTML 和 `<style>`；`src/pages/about.astro` 负责套用页面布局并渲染正文。
