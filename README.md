@@ -149,6 +149,7 @@ export default defineConfig({
 | `posts.share` | 可选：文章分享按钮配置（`enabled` 与 `channels`：`copy` / `x` / `weibo` / `native`） |
 | `posts.authorCard` | 可选：是否在公开文章末尾显示作者卡片，默认 `true` |
 | `posts.externalLinksNewTab` | 可选：正文外链是否新窗口打开并附带 `rel="noopener noreferrer"`，默认 `true` |
+| `rss.fullText` | 可选：是否在 RSS 中输出全文 HTML（默认 `false` 仅输出摘要）；同时生成分类/标签独立订阅源 |
 | `socials[]` | 首页快捷入口与文末作者卡片的入口列表，数组顺序即显示顺序；`primary: true` 用于突出主入口，最多设置一个 |
 | `comments` | 可选：评论系统配置（`provider`: `"none"` / `"remark42"` / `"giscus"`）；缺省时若已配齐 remark42 环境变量则自动启用 remark42 |
 

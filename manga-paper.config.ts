@@ -109,4 +109,9 @@ export default defineConfig({
   //     // lang: "zh-CN", // 缺省跟随 site.lang
   //   },
   // },
+
+  /** 可选：RSS 订阅配置（默认 false，仅输出 description 摘要） */
+  // rss: {
+  //   fullText: false,
+  // },
 });
