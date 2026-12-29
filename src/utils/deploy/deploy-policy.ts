@@ -29,8 +29,6 @@ export const GISCUS_ORIGIN = "https://giscus.app";
 export const ASTRO_ASSETS_SOURCE = "/_astro/*";
 /** 自托管字体子集：文件名带内容哈希 */
 export const FONT_ASSETS_SOURCE = "/fonts/*";
-/** 构建期优化的本地图片变体（AVIF/WebP）：文件名带内容哈希 */
-export const IMAGE_ASSETS_SOURCE = "/_images/*";
 /**
  * 字体允许跨源读取：remark42 的评论区是跨源 iframe，它那边的主题 CSS 要能 `@font-face`
  * 到我们的 woff2（不带 `Access-Control-Allow-Origin` 字体就会被 CORS 拦掉）。
@@ -50,12 +48,7 @@ export const PAGEFIND_HASHED_SOURCES = ["/pagefind/index/*", "/pagefind/fragment
  * 所有可以 `immutable` 的路径：响应头的两个出口（`dist/_headers` 与 `vercel.ts`）
  * 与产物断言共用这一份，新增哈希目录只改这里，免得策略与断言漂移。
  */
-export const IMMUTABLE_SOURCES: readonly string[] = [
-  ASTRO_ASSETS_SOURCE,
-  FONT_ASSETS_SOURCE,
-  IMAGE_ASSETS_SOURCE,
-  ...PAGEFIND_HASHED_SOURCES,
-];
+export const IMMUTABLE_SOURCES: readonly string[] = [ASTRO_ASSETS_SOURCE, FONT_ASSETS_SOURCE, ...PAGEFIND_HASHED_SOURCES];
 export const GLOBAL_SOURCE = "/*";
 export const IMMUTABLE_CACHE = "public, max-age=31536000, immutable";
 /** 安全头里必须始终存在的几项（产物断言按这个清单核） */

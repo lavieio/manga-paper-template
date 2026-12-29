@@ -261,9 +261,8 @@ console.log(a + b);
 
 ### 图片优化
 
-- **`public/` 位图**：生产构建期通过 Sharp 自动生成多尺寸 AVIF/WebP 变体（`.cache/images/` 缓存并同步至 `dist/_images/`），正文首图自动附带 `fetchpriority="high"`，灯箱点击仍加载高清原图；可设 `ASTRO_OPTIMIZE_IMAGES=0` 跳过。
-- **`src/assets/` 图片**：MDX/Markdown 相对路径图片可直接走 Astro 原生图片管线；SVG/GIF 保持原样输出。
-- **远程外链图片**：仅在构建期探测尺寸防抖动，不做本地转码。
+- **`src/assets/` 本地图片**：MDX/Markdown 使用相对路径引用时直接走 Astro 原生图片优化管线（自动格式转换与尺寸处理），不会触发未解析告警。
+- **`public/` 与远程外链图片**：构建期自动补齐 `width`/`height` 与灯箱尺寸元数据以减少布局偏移，正文首图自动附带 `fetchpriority="high"`（仅 eager 时生效），不做额外本地转码。
 
 ## 📄 自定义关于页
 

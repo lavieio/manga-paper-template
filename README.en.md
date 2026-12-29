@@ -261,9 +261,8 @@ GitHub-style callouts (`NOTE` / `TIP` / `IMPORTANT` / `WARNING` / `CAUTION` / `D
 
 ### Image optimization
 
-- **Raster images in `public/`:** Production builds automatically generate multi-width AVIF/WebP variants via Sharp (cached in `.cache/images/` and copied to `dist/_images/`). The first post image receives `fetchpriority="high"`, and the lightbox keeps the original source. Set `ASTRO_OPTIMIZE_IMAGES=0` to disable.
-- **`src/assets/` images:** Relative imports work with Astro's native asset pipeline; SVG/GIF files stay untouched.
-- **Remote images:** Dimensions are probed at build time only and are not transcoded.
+- **Local images in `src/assets/`:** Relative imports in Markdown/MDX go directly through Astro's native image optimization pipeline without triggering unresolved-size warnings.
+- **`public/` and remote images:** Build time injects `width`/`height` and lightbox metadata to prevent layout shifts, and the first eager post image gets `fetchpriority="high"`, with no extra local transcoding.
 
 ## 📄 Customize the About page
 

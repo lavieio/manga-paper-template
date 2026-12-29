@@ -7,19 +7,15 @@ import {
   resolveRemoteSizes,
   type Size,
 } from "../utils/image/remote-image-size.ts";
-import {
-  isOptimizableRaster,
-  optimizePublicImage,
-  type OptimizeOptions,
-  type OptimizedImage,
-} from "../utils/image/optimize.ts";
 
 /**
- * 构建期给正文 <img> 补齐尺寸、加载优先级与本地 AVIF/WebP 多尺寸 `<picture>`：
- * - **尺寸**：站内图（src 以 / 开头）直接读 public/ 下的文件；外链图在构建期抓图头。
- * - **加载优先级**：首图 eager + `fetchpriority="high"`（仅 eager 时生效），其余 lazy。
- * - **优化**：生产构建下为 `public/` 位图（PNG/JPEG/WebP）生成缓存于 `.cache/images/` 的
- *   AVIF/WebP `srcset`，保留原始 `data-pswp-src` 给灯箱打开高清原图。
+ * 构建期给正文 <img> 补齐尺寸与加载优先级：
+ * - **尺寸**：站内图（src 以 / 开头）直接读 public/ 下的文件；外链图在构建期抓图头
+ *   （见 utils/image/remote-image-size.ts，失败则降级成下面的汇总告警）。
+ * - **加载优先级**：首图 eager + `fetchpriority="high"`（仅 eager 时生效），其余 lazy + decoding="async"。
+ * - **Astro 原生资源**：已在 `file.data.astro.localImagePaths` 中的相对路径（`src/assets/`）
+ *   交给 Astro 原生优化管线，不再触发未解析告警。
+ * - 作者在 markdown 里显式写过的属性一律不覆盖。
  */
 export interface HastNode {
   type: string;
@@ -33,22 +29,7 @@ export interface ImageSizeOptions {
   probeRemote?: (url: string) => Promise<Size | null>;
   /** 尺寸缓存文件（默认 .astro/remote-image-sizes.json）；测试用临时文件，别污染本地缓存 */
   cacheFile?: string;
-  /** 是否为 public/ 位图生成 AVIF/WebP <picture>（默认仅生产构建开启） */
-  optimize?: boolean;
-  /** 传递给 optimizePublicImage 的目录/断点选项（测试用） */
-  optimizeOptions?: OptimizeOptions;
 }
-
-const PUBLIC_DIR = "public";
-/** 告警里最多列几张示例，其余只报数量 */
-const WARN_EXAMPLES = 3;
-/** 离线/受限环境跳过外链抓取（这些图会走告警） */
-const SKIP_ENV = "SKIP_REMOTE_IMAGE_SIZE";
-const SKIP_OPTIMIZE_ENV = "ASTRO_OPTIMIZE_IMAGES";
-
-// markdown 处理器跑在 Vite 之外（实测那里 import.meta.env 是 undefined），
-// 所以构建期开关（如 SKIP_REMOTE_IMAGE_SIZE）要能放 .env 里就地生效。
-loadEnvFiles();
 
 interface VFileLike {
   readonly data?: {
@@ -58,15 +39,24 @@ interface VFileLike {
   };
 }
 
-function shouldOptimize(options: ImageSizeOptions): boolean {
-  if (options.optimize !== undefined) return options.optimize;
-  if (process.env[SKIP_OPTIMIZE_ENV] === "0") return false;
-  return !process.argv.includes("dev");
+const PUBLIC_DIR = "public";
+/** 告警里最多列几张示例，其余只报数量 */
+const WARN_EXAMPLES = 3;
+/** 离线/受限环境跳过外链抓取（这些图会走告警） */
+const SKIP_ENV = "SKIP_REMOTE_IMAGE_SIZE";
+
+// markdown 处理器跑在 Vite 之外（实测那里 import.meta.env 是 undefined），
+// 所以构建期开关（如 SKIP_REMOTE_IMAGE_SIZE）要能放 .env 里就地生效。
+loadEnvFiles();
+
+function walk(node: HastNode, fn: (el: HastNode) => void): void {
+  if (node.type === "element") fn(node);
+  for (const child of node.children ?? []) walk(child, fn);
 }
 
-function localImageSize(src: string, publicDir: string): Size | null {
+function localImageSize(src: string): Size | null {
   if (!src.startsWith("/")) return null;
-  const filePath = join(publicDir, src);
+  const filePath = join(PUBLIC_DIR, src);
   if (!existsSync(filePath)) return null;
   try {
     const { width, height } = imageSize(readFileSync(filePath));
@@ -85,7 +75,7 @@ function applySize(node: HastNode, size: Size): void {
   props["data-pswp-height"] ??= size.height;
 }
 
-/** 首图 eager + fetchpriority="high"（不与 lazy 混用）；其余 lazy */
+/** 首图 eager + fetchpriority="high"（绝不与 lazy 混用）；其余懒加载 */
 function applyLoading(node: HastNode, first: boolean): void {
   const props = node.properties!;
   props.loading ??= first ? "eager" : "lazy";
@@ -98,31 +88,6 @@ function applyLoading(node: HastNode, first: boolean): void {
 function hasSize(node: HastNode): boolean {
   const props = node.properties!;
   return props.width !== undefined || props["data-pswp-width"] !== undefined;
-}
-
-function wrapInPicture(img: HastNode, optimized: OptimizedImage): HastNode {
-  const props = img.properties!;
-  props["data-pswp-src"] ??= optimized.originalSrc;
-  return {
-    type: "element",
-    tagName: "picture",
-    properties: {},
-    children: [
-      {
-        type: "element",
-        tagName: "source",
-        properties: { type: "image/avif", srcset: optimized.avifSrcset, sizes: optimized.sizes },
-        children: [],
-      },
-      {
-        type: "element",
-        tagName: "source",
-        properties: { type: "image/webp", srcset: optimized.webpSrcset, sizes: optimized.sizes },
-        children: [],
-      },
-      img,
-    ],
-  };
 }
 
 /** 抓不到的图：说清楚后果与怎么办，别让人以为一切正常 */
@@ -138,92 +103,51 @@ function warnUnresolved(srcs: string[], skipped: boolean): void {
     `[image-size] ${srcs.length} 张图片拿不到构建期尺寸：${examples}${rest}\n` +
       "      后果：没有 width/height（可能布局抖动），灯箱要先等它加载完才能打开。\n" +
       hint +
-      "\n      想彻底拿到构建期尺寸，可以把图片放进 public/ 用站内路径引用。",
+      "\n      本地图片建议放进 src/assets/ 走 Astro 原生优化，或放进 public/ 用站内路径引用。",
   );
 }
 
-interface CollectedLocal {
-  readonly parent: HastNode;
-  readonly index: number;
-  readonly node: HastNode;
-  readonly src: string;
-}
-
-interface Collector {
-  readonly remote: Array<{ node: HastNode; src: string }>;
-  readonly localRaster: CollectedLocal[];
-  readonly unresolved: string[];
-  walkTree(node: HastNode): void;
-}
-
-function createCollector(astroLocalPaths: ReadonlySet<string>, publicDir: string): Collector {
+function createCollector(astroLocalPaths: ReadonlySet<string>): {
+  visit(node: HastNode): void;
+  remote: Array<{ node: HastNode; src: string }>;
+  unresolved: string[];
+} {
   const remote: Array<{ node: HastNode; src: string }> = [];
-  const localRaster: CollectedLocal[] = [];
   const unresolved: string[] = [];
   let imageCount = 0;
 
-  function visitChild(parent: HastNode, index: number): void {
-    const node = parent.children![index];
-    if (node.type !== "element") return;
-    if (node.tagName === "picture") {
-      // 已手写或已包装的 <picture>，不重复包裹
-      for (const child of node.children ?? []) {
-        if (child.tagName === "img" && child.properties) {
-          imageCount += 1;
-          applyLoading(child, imageCount === 1);
-        }
+  return {
+    remote,
+    unresolved,
+    visit(node) {
+      if (node.tagName !== "img" || !node.properties) return;
+      imageCount += 1;
+      applyLoading(node, imageCount === 1);
+
+      const src = node.properties.src;
+      if (typeof src !== "string") return;
+
+      if (astroLocalPaths.has(decodeURI(src))) return;
+
+      const local = localImageSize(src);
+      if (local) {
+        applySize(node, local);
+        return;
       }
-      return;
-    }
-    if (node.tagName !== "img" || !node.properties) {
-      walkTree(node);
-      return;
-    }
-
-    imageCount += 1;
-    applyLoading(node, imageCount === 1);
-    const src = node.properties.src;
-    if (typeof src !== "string") return;
-
-    if (astroLocalPaths.has(decodeURI(src))) return;
-
-    const local = localImageSize(src, publicDir);
-    if (local) {
-      applySize(node, local);
-      if (isOptimizableRaster(src)) localRaster.push({ parent, index, node, src });
-      return;
-    }
-    if (isRemoteHttpUrl(src)) {
-      if (!hasSize(node)) remote.push({ node, src });
-      return;
-    }
-    if (!hasSize(node)) unresolved.push(src);
-  }
-
-  function walkTree(node: HastNode): void {
-    const children = node.children;
-    if (!children) return;
-    for (let i = 0; i < children.length; i += 1) visitChild(node, i);
-  }
-
-  return { remote, localRaster, unresolved, walkTree };
+      if (isRemoteHttpUrl(src)) {
+        if (!hasSize(node)) remote.push({ node, src });
+        return;
+      }
+      if (!hasSize(node)) unresolved.push(src);
+    },
+  };
 }
 
 export default function rehypeImageSize(options: ImageSizeOptions = {}) {
-  const publicDir = options.optimizeOptions?.publicDir ?? PUBLIC_DIR;
   return async (tree: HastNode, file?: VFileLike): Promise<void> => {
     const astroLocalPaths = new Set(file?.data?.astro?.localImagePaths ?? []);
-    const collector = createCollector(astroLocalPaths, publicDir);
-    collector.walkTree(tree);
-
-    if (shouldOptimize(options) && collector.localRaster.length > 0) {
-      for (const item of collector.localRaster) {
-        const optimized = await optimizePublicImage(item.src, options.optimizeOptions);
-        if (optimized) {
-          item.parent.children![item.index] = wrapInPicture(item.node, optimized);
-        }
-      }
-    }
+    const collector = createCollector(astroLocalPaths);
+    walk(tree, collector.visit);
 
     const skipped = Boolean(process.env[SKIP_ENV]);
     if (collector.remote.length > 0 && !skipped) {
