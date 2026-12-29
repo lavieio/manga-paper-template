@@ -6,7 +6,7 @@ import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import Analytics from "../components/Analytics.astro";
 import VercelInsights from "../components/VercelInsights.astro";
-import { site, analytics, isAnalyticsEnabled, isVercelInsightsEnabled } from "../config";
+import { site, ui, analytics, isAnalyticsEnabled, isVercelInsightsEnabled } from "../config";
 import { FONT_PRELOAD } from "../utils/font/assets";
 import { serializeJsonLd, type JsonLdNode } from "../utils/content/structured-data";
 import { siteShareImage, type ShareImage } from "../utils/og/share";
@@ -59,7 +59,7 @@ const {
   unlockCheck = false,
   searchable = false,
   structuredData,
-  shareImage = siteShareImage({ siteUrl: Astro.site, siteName: site.name }),
+  shareImage = siteShareImage({ siteUrl: Astro.site, siteName: site.name, lang: site.lang }),
   shareType = "website",
   articleMeta,
   extraFeeds = [],
@@ -187,7 +187,7 @@ const faviconType = FAVICON_TYPES[faviconExt];
       跳过链接：键盘用户 Tab 第一下就直达正文，不必每次穿过页头那串导航。
       未聚焦时与 .sr-only 一样藏着（仍在无障碍树里），聚焦后在页内左上角现身。
     */}
-    <a class="skip-link" href="#main">跳到正文</a>
+    <a class="skip-link" href="#main">{ui.common.skipToContent}</a>
     <div class="wrap">
       <SiteHeader current={Astro.url.pathname} />
       {/* tabindex="-1"：跳到正文后焦点要真的落到这里，否则只滚屏幕、读屏还停在导航上（不占 Tab 顺序） */}

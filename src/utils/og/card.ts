@@ -4,7 +4,7 @@
  * `LAYOUT` 是版式的唯一来源：所有数字都是 1200×630 画布上的绝对坐标，
  * 改视觉只改这里，渲染代码里不要再写一套数字。
  */
-import { site } from "../../config";
+import { site, ui } from "../../config";
 import { formatDate } from "../content/format";
 import { getCategory, getPostSlug, getPublishedPosts, type DatedPost } from "../content/posts";
 import { estimateReadTime } from "../content/readtime";
@@ -98,7 +98,7 @@ export function postCard(post: DatedPost, host: string): OgCard {
     title: post.data.title,
     description: post.data.description,
     badge: getCategory(post),
-    meta: [site.author, formatDate(post.data.date), `${estimateReadTime(post.body ?? "")} 分钟阅读`],
+    meta: [site.author, formatDate(post.data.date), ui.og.readMinutes(estimateReadTime(post.body ?? ""))],
     host,
   };
 }
@@ -109,7 +109,7 @@ export function siteCard(host: string): OgCard {
     label: "README.md",
     title: site.name,
     description: site.bio,
-    badge: "博客",
+    badge: ui.og.blogBadge,
     meta: [site.author, site.bio],
     host,
   };

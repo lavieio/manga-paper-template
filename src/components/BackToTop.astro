@@ -5,9 +5,10 @@
  * - 位置：<1400px 叠在「目录」悬浮按钮上方；≥1400px 与右栏目录箱同左缘、贴视口底部（--toc-left 见 prose.css）
  * - 无 JS 不渲染（hidden 属性由脚本摘掉）；reduced-motion 下 global.css 已全量关闭动效，滚动也走瞬时
  */
+import { ui } from "../config";
 ---
 
-<button class="to-top" type="button" data-back-to-top hidden aria-label="回到顶部" title="回到顶部">
+<button class="to-top" type="button" data-back-to-top hidden aria-label={ui.common.backToTop} title={ui.common.backToTop}>
   <span class="art">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path

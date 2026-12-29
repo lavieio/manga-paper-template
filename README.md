@@ -165,7 +165,7 @@ export default defineConfig({
 
 分类贴纸色默认从 8 色调色板（`cyan` / `pink` / `yellow` / `blue` / `green` / `orange` / `violet` / `lime`）按分类名做稳定哈希选取，同一分类每次构建颜色一致，不是随机色。只有想固定某个分类的颜色时才需要写 `categories.colors`；新分类不配置也会自动获得颜色。
 
-> `site.lang` 只影响 `<html lang>`、分享卡片 locale、RSS 与 JSON-LD 的语言元数据，不会自动翻译界面文案。
+> `site.lang` 用于设置 `<html lang>`、分享卡片 locale、RSS 与 JSON-LD 语言元数据，同时会自动切换中英文界面文案（`en` / `en-*` 使用英文，其余默认中文）与 OG 卡片标签。
 >
 > `site.timeZone` 只影响日期展示与页脚年份；`date` / `updated` 的注入钩子独立运行，固定使用 `Asia/Shanghai`。
 

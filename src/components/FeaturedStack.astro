@@ -6,6 +6,7 @@
  * - 只有 1 张时不轮播：隐藏编号方块，仍是同一套纸片样式与点击行为
  * - prefers-reduced-motion：不自动播放，切换瞬时
  */
+import { ui } from "../config";
 import type { DatedPost } from "../utils/content/posts";
 import { getPostSlug, getCategory, postUrl } from "../utils/content/posts";
 import { estimateReadTime } from "../utils/content/readtime";
@@ -21,9 +22,9 @@ const sheets = Astro.props.posts.slice(0, MAX_FEATURED);
 const stacked = sheets.length > 1;
 ---
 
-<section class="hero" aria-label="精选文章">
+<section class="hero" aria-label={ui.home.featuredAria}>
   <div class="tag-row">
-    <span class="sticker red">{stacked ? `// 精选 × ${sheets.length}` : "// 精选"}</span>
+    <span class="sticker red">{ui.home.featuredBadge(sheets.length)}</span>
   </div>
   <div class="stack" id="featured-stack">
     {
@@ -37,10 +38,10 @@ const stacked = sheets.length > 1;
               <span class="tl y" />
               <span class="tl g" />
               <span class="file">posts/{getPostSlug(post)}.md</span>
-              {post.data.draft && <span class="draft-chip">草稿</span>}
+              {post.data.draft && <span class="draft-chip">{ui.common.draftBadge}</span>}
               <span class="desc">
                 {formatDate(post.data.date)} · {getCategory(post)} ·{" "}
-                {estimateReadTime(post.body ?? "")} 分钟
+                {ui.home.readMinutes(estimateReadTime(post.body ?? ""))}
               </span>
             </div>
             <div class="body">
@@ -64,8 +65,11 @@ const stacked = sheets.length > 1;
           */}
           <a class="cover" href={postUrl(post)}>
             <span class="sr-only">
-              {post.data.draft ? "草稿 · " : ""}精选文章：{post.data.title}（{getCategory(post)} ·{" "}
-              {formatDate(post.data.date)} · {estimateReadTime(post.body ?? "")} 分钟）
+              {ui.home.featuredSr(
+                post.data.title,
+                `${getCategory(post)} · ${formatDate(post.data.date)} · ${ui.home.readMinutes(estimateReadTime(post.body ?? ""))}`,
+                post.data.draft,
+              )}
             </span>
           </a>
         </div>
@@ -73,12 +77,12 @@ const stacked = sheets.length > 1;
     }
   </div>
   {stacked && (
-    <div class="dots" role="group" aria-label="精选轮播">
+    <div class="dots" role="group" aria-label={ui.home.featuredDotsAria}>
       {
         sheets.map((post, i) => {
           const label = String(i + 1).padStart(2, "0");
           return (
-            <button class="dot" data-index={i} aria-label={`${label} · 查看精选：${post.data.title}`}>
+            <button class="dot" data-index={i} aria-label={ui.home.featuredItemAria(label, post.data.title)}>
               {label}
             </button>
           );

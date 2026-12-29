@@ -3,6 +3,7 @@
  * 文章分享栏：复制链接 / X / 微博 / 系统分享（支持 Web Share API 时显现）。
  * 全部走原生链接与浏览器 API，零第三方 SDK；禁用 JS 时保留可复制的 canonical 链接。
  */
+import { ui } from "../config";
 import { SOCIAL_ICON_MARKUP } from "../utils/social/icons";
 import { buildWeiboShareUrl, buildXShareUrl } from "../utils/content/share";
 import type { ShareChannel } from "../types/config";
@@ -36,10 +37,10 @@ const NATIVE_SHARE_ICON =
   channels.length > 0 && (
     <section
       class:list={["post-share", { embedded, separated }]}
-      aria-label="分享这篇文章"
+      aria-label={ui.post.shareAria}
     >
       <div class="share-head">
-        <span class="share-lbl">分享到</span>
+        <span class="share-lbl">{ui.post.shareLabel}</span>
         <div class="share-actions">
           {channels.map((channel) => {
             if (channel === "copy") {
@@ -48,12 +49,12 @@ const NATIVE_SHARE_ICON =
                   type="button"
                   class="share-btn"
                   data-share-copy={url}
-                  aria-label="复制文章链接"
+                  aria-label={ui.post.shareCopyAria}
                 >
                   <svg class="ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
                     <Fragment set:html={SOCIAL_ICON_MARKUP.link} />
                   </svg>
-                  <span data-share-label>复制链接</span>
+                  <span data-share-label>{ui.post.shareCopy}</span>
                 </button>
               );
             }
@@ -73,7 +74,7 @@ const NATIVE_SHARE_ICON =
                   <svg class="ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
                     <Fragment set:html={SOCIAL_ICON_MARKUP.weibo} />
                   </svg>
-                  <span>微博</span>
+                  <span>{ui.post.shareWeibo}</span>
                 </a>
               );
             }
@@ -90,7 +91,7 @@ const NATIVE_SHARE_ICON =
                 <svg class="ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
                   <Fragment set:html={NATIVE_SHARE_ICON} />
                 </svg>
-                <span>系统分享</span>
+                <span>{ui.post.shareNative}</span>
               </button>
             );
           })}
@@ -99,7 +100,7 @@ const NATIVE_SHARE_ICON =
       </div>
       <noscript>
         <p class="share-fallback">
-          文章链接：<a href={url}>{url}</a>
+          {ui.post.shareFallback}<a href={url}>{url}</a>
         </p>
       </noscript>
     </section>

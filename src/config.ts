@@ -12,10 +12,15 @@ import { resolvePostShareConfig, type ResolvedPostShareConfig } from "./utils/co
 import { parseGaMeasurementId } from "./utils/env/analytics";
 import { isEnabledFlag } from "./utils/env/env-flag";
 import { resolveSiteConfig, type ResolvedSiteConfig } from "./utils/site/identity";
+import { getMessages, resolveUiLocale, type UiLocale, type UiMessages } from "./utils/i18n/messages";
 import { RSS_SOCIAL, resolveSocials } from "./utils/social/links";
 
 /** 站点身份与文案：换站只改 manga-paper.config.ts 的 site；默认值与校验在 resolveSiteConfig */
 export const site: ResolvedSiteConfig = resolveSiteConfig(userConfig.site);
+
+/** UI 界面语言与字典（随 site.lang 自动切换 zh / en） */
+export const uiLocale: UiLocale = resolveUiLocale(site.lang);
+export const ui: UiMessages = getMessages(site.lang);
 
 /** 内容组织：列表分页篇数与首页「最近更新」条数 */
 export const posts = { ...userConfig.posts } as const;
