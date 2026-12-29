@@ -67,6 +67,8 @@ export default defineConfig({
     // authorCard: true,
     /** 可选：正文外链是否新窗口打开并附带安全 rel；默认 true */
     // externalLinksNewTab: true,
+    /** 可选：代码块默认是否显示行号；默认 false（也可单块加 showLineNumbers） */
+    // codeLineNumbers: false,
   },
 
   /**

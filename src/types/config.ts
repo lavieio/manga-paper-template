@@ -154,6 +154,8 @@ export interface MangaPaperConfig {
     readonly authorCard?: boolean;
     /** 可选：正文外链是否新窗口打开并附加 rel="noopener noreferrer"；默认 true */
     readonly externalLinksNewTab?: boolean;
+    /** 可选：代码块默认是否显示行号（单块也可用 `showLineNumbers` 开关）；默认 false */
+    readonly codeLineNumbers?: boolean;
   };
   /**
    * 站点主人的入口列表，顺序即展示顺序。

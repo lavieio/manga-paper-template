@@ -7,6 +7,7 @@ import rehypeTableHeaders from "./src/plugins/rehype-table-headers.ts";
 import rehypeTableScroll from "./src/plugins/rehype-table-scroll.ts";
 import rehypeHeadingAnchors from "./src/plugins/rehype-heading-anchors.ts";
 import rehypeExternalLinks from "./src/plugins/rehype-external-links.ts";
+import { createCodeEnhancementTransformer } from "./src/plugins/shiki-code-enhancements.ts";
 import userConfig from "./manga-paper.config.ts";
 import { collectHiddenSlugs, collectPostLastmod } from "./src/plugins/private-slugs.ts";
 import { loadEnvFiles } from "./src/utils/env/load-env.ts";
@@ -30,6 +31,7 @@ const SITEMAP_EXCLUDED = ["/private", "/search"];
 const siteUrl = siteUrlOrPlaceholder(process.env.SITE_URL);
 const siteOrigin = new URL(siteUrl).origin;
 const externalLinksNewTab = userConfig.posts.externalLinksNewTab ?? true;
+const codeLineNumbers = userConfig.posts.codeLineNumbers ?? false;
 
 export default defineConfig({
   output: "static",
@@ -86,6 +88,9 @@ export default defineConfig({
       // 低于 AA（老版 github-dark 更差，3.05）；default 的注释是 6.15:1。
       // 代价是代码块底色由 #22272e 换成 #0d1117、配色整体更亮一些。
       themes: { light: "github-light", dark: "github-dark-default" },
+      transformers: [
+        createCodeEnhancementTransformer({ defaultLineNumbers: codeLineNumbers }),
+      ],
     },
   },
 });
