@@ -5,6 +5,7 @@ import { createContentContainer } from "../../utils/content/container";
 import Base from "../../layouts/Base.astro";
 import TableOfContents from "../../components/TableOfContents.astro";
 import BackToTop from "../../components/BackToTop.astro";
+import ReadingProgress from "../../components/ReadingProgress.astro";
 import MathStyles from "../../components/MathStyles.astro";
 import Comments from "../../components/Comments.astro";
 import PrivateUnlock from "../../components/PrivateUnlock.astro";
@@ -149,6 +150,7 @@ const jsonLd = isPublicPost
   articleMeta={articleMeta}
 >
   {needsMathStyles && <MathStyles />}
+  <ReadingProgress />
   {import.meta.env.DEV && post.data.draft && (
     <div class="draft-banner">
       <b>草稿预览</b>
@@ -286,9 +288,11 @@ const jsonLd = isPublicPost
   import { initPostShare } from "../../scripts/share";
   import { initHeadingAnchors } from "../../scripts/heading-anchors";
   import { initMermaid } from "../../scripts/mermaid";
+  import { initReadingProgress } from "../../scripts/reading-progress";
   initLightbox();
   initCodeCopy();
   initPostShare();
   initHeadingAnchors();
   initMermaid();
+  initReadingProgress();
 </script>
