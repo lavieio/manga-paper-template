@@ -7,7 +7,7 @@ import { glob } from "astro/loaders";
  * category 为自由字符串，不写死枚举。
  */
 const blog = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/blog" }),
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog" }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
@@ -36,7 +36,7 @@ const blog = defineCollection({
  * 包进 `@scope`，裸类名漏不到页头页脚。
  */
 const pages = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/pages" }),
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/pages" }),
   schema: z.object({
     /** 页面 h1（正文从 `##` 起，别再写 `#`） */
     title: z.string(),
