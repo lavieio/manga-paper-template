@@ -259,6 +259,12 @@ console.log(a + b);
 - **数学公式（KaTeX）**：支持行内 `$E=mc^2$` 与块级 `$$...$$`，仅在包含公式的文章页按需加载样式。
 - **Mermaid 图表**：使用 ```` ```mermaid ```` 围栏代码块，客户端懒加载渲染并自动跟随明暗主题；无 JS 或渲染失败时保留源码。
 
+### 图片优化
+
+- **`public/` 位图**：生产构建期通过 Sharp 自动生成多尺寸 AVIF/WebP 变体（`.cache/images/` 缓存并同步至 `dist/_images/`），正文首图自动附带 `fetchpriority="high"`，灯箱点击仍加载高清原图；可设 `ASTRO_OPTIMIZE_IMAGES=0` 跳过。
+- **`src/assets/` 图片**：MDX/Markdown 相对路径图片可直接走 Astro 原生图片管线；SVG/GIF 保持原样输出。
+- **远程外链图片**：仅在构建期探测尺寸防抖动，不做本地转码。
+
 ## 📄 自定义关于页
 
 关于页正文位于 `src/content/pages/about.md`。它是内容文件，可使用 Markdown、HTML 和 `<style>`；`src/pages/about.astro` 负责套用页面布局并渲染正文。
