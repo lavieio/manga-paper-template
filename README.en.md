@@ -245,6 +245,15 @@ console.log(a + b);
 ```
 ````
 
+### Admonitions
+
+GitHub-style callouts (`NOTE` / `TIP` / `IMPORTANT` / `WARNING` / `CAUTION` / `DANGER`) are supported with optional custom titles:
+
+```markdown
+> [!TIP] Quick tip
+> Nested **lists**, inline code, and fenced code blocks work inside callouts.
+```
+
 ## 📄 Customize the About page
 
 The About page content lives in `src/content/pages/about.md`. It is a content file and supports Markdown, HTML, and `<style>`. The `src/pages/about.astro` file applies the page layout and renders the content.

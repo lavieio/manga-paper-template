@@ -7,6 +7,7 @@ import rehypeTableHeaders from "./src/plugins/rehype-table-headers.ts";
 import rehypeTableScroll from "./src/plugins/rehype-table-scroll.ts";
 import rehypeHeadingAnchors from "./src/plugins/rehype-heading-anchors.ts";
 import rehypeExternalLinks from "./src/plugins/rehype-external-links.ts";
+import rehypeAdmonitions from "./src/plugins/rehype-admonitions.ts";
 import { createCodeEnhancementTransformer } from "./src/plugins/shiki-code-enhancements.ts";
 import userConfig from "./manga-paper.config.ts";
 import { collectHiddenSlugs, collectPostLastmod } from "./src/plugins/private-slugs.ts";
@@ -75,6 +76,7 @@ export default defineConfig({
     processor: unified({
       rehypePlugins: [
         rehypeImageSize,
+        rehypeAdmonitions,
         rehypeCodeCopy,
         rehypeTableHeaders,
         rehypeTableScroll,

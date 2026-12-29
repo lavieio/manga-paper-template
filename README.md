@@ -245,6 +245,15 @@ console.log(a + b);
 ```
 ````
 
+### 提示块（Admonition）
+
+支持 GitHub 风格引用提示块（`NOTE` / `TIP` / `IMPORTANT` / `WARNING` / `CAUTION` / `DANGER`），可选自定义标题：
+
+```markdown
+> [!TIP] 小技巧
+> 这里支持**嵌套列表**、行内代码与代码块。
+```
+
 ## 📄 自定义关于页
 
 关于页正文位于 `src/content/pages/about.md`。它是内容文件，可使用 Markdown、HTML 和 `<style>`；`src/pages/about.astro` 负责套用页面布局并渲染正文。
