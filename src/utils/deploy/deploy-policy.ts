@@ -16,6 +16,8 @@ import { GA_COLLECT_ORIGINS, GA_SCRIPT_ORIGIN, parseGaMeasurementId } from "../e
 
 export const REPORT_ONLY_CSP = "Content-Security-Policy-Report-Only";
 export const ENFORCING_CSP = "Content-Security-Policy";
+/** Giscus 评论源：script / connect / frame 都指向同一个域名 */
+export const GISCUS_ORIGIN = "https://giscus.app";
 /** 带内容哈希的资源目录：可以永久缓存 */
 export const ASTRO_ASSETS_SOURCE = "/_astro/*";
 /** 自托管字体子集：文件名带内容哈希 */
@@ -74,6 +76,7 @@ export interface VercelHeaderRule {
  */
 export interface DeployPolicyEnv {
   readonly remark42Host?: string;
+  readonly giscusEnabled?: boolean;
   readonly gaMeasurementId?: string;
 }
 
@@ -93,7 +96,11 @@ export function buildHeaderRules(env: DeployPolicyEnv): HeaderRule[] {
         },
         {
           name: REPORT_ONLY_CSP,
-          value: buildCsp({ remark42Origin: cspOrigin(env.remark42Host), gaEnabled }),
+          value: buildCsp({
+            remark42Origin: cspOrigin(env.remark42Host),
+            giscusEnabled: Boolean(env.giscusEnabled),
+            gaEnabled,
+          }),
         },
       ],
     },
@@ -138,27 +145,33 @@ export const CLOUDFLARE_INSIGHTS_ORIGIN = "https://static.cloudflareinsights.com
  */
 interface CspOrigins {
   readonly remark42Origin: string | null;
+  readonly giscusEnabled: boolean;
   readonly gaEnabled: boolean;
 }
 
-function buildCsp({ remark42Origin, gaEnabled }: CspOrigins): string {
+function buildCsp({ remark42Origin, giscusEnabled, gaEnabled }: CspOrigins): string {
   const remark42 = remark42Origin ? ` ${remark42Origin}` : "";
+  const giscus = giscusEnabled ? ` ${GISCUS_ORIGIN}` : "";
   const gaScript = gaEnabled ? ` ${GA_SCRIPT_ORIGIN}` : "";
   const gaCollect = gaEnabled ? ` ${GA_COLLECT_ORIGINS.join(" ")}` : "";
+  const frameOrigins = [
+    ...(remark42Origin ? [remark42Origin] : []),
+    ...(giscusEnabled ? [GISCUS_ORIGIN] : []),
+  ];
   const directives = [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' ${CLOUDFLARE_INSIGHTS_ORIGIN}${gaScript}${remark42}`,
+    `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' ${CLOUDFLARE_INSIGHTS_ORIGIN}${gaScript}${remark42}${giscus}`,
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
     "img-src 'self' data: https:",
-    `connect-src 'self'${gaCollect}${remark42}`,
+    `connect-src 'self'${gaCollect}${remark42}${giscus}`,
     "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
   ];
-  if (remark42Origin) directives.push(`frame-src 'self' ${remark42Origin}`);
+  if (frameOrigins.length > 0) directives.push(`frame-src 'self' ${frameOrigins.join(" ")}`);
   return directives.join("; ");
 }
 
@@ -172,6 +185,7 @@ const HEADERS_DOC = [
   "# 再去掉 -Report-Only 强制。script-src 留 'unsafe-inline' 是因为 Astro 会把小于 4KB 的",
   "# 客户端脚本内联进 HTML 且随内容变化，写死 hash 必然漂移；更严的做法是 Astro 内置 security.csp。",
   "# 配了 remark42（PUBLIC_REMARK42_HOST）时，它的域名已自动写进 script-src / connect-src / frame-src；",
+  "# 启用 Giscus（comments.provider = 'giscus'）时，https://giscus.app 已自动写进 script-src / connect-src / frame-src；",
   "# 配了 GA4（PUBLIC_GA_MEASUREMENT_ID）时，gtag.js 域名进 script-src、采集端点进 connect-src。",
   "# Cloudflare 的 Web Analytics beacon（static.cloudflareinsights.com）始终在 script-src 白名单里：",
   "# 它是 CF 在边缘注入的，不配 CSP 就会在报告与 Chrome Issues 里一直报违规。",

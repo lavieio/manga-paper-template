@@ -1,102 +1,28 @@
 ---
 /**
- * remark42 评论区（可选评论服务，未配置则整块不渲染）
- * - 未配置 PUBLIC_REMARK42_HOST / PUBLIC_REMARK42_SITE_ID → 整块不渲染
- * - 懒加载：滚动接近评论区才注入 remark42 脚本（首屏零负担）
- * - 主题同步：remark42 在跨源 iframe 中渲染（样式隔离，无法用页面 CSS 覆盖），
- *   但官方支持 light/dark，我们跟随站点主题并在切换时调用 REMARK42.changeTheme
- * - 字体：评论区在跨源 iframe 里，页面的 `--font-mono` 到不了那边，评论文字用的是 remark42
- *   自己的字体栈。要让评论也用 Maple Mono，在 remark42 侧配一份自定义 CSS，引**全站 core**
- *   （core = 站点自己的字符集，717 KB、可长缓存；评论里超出这个字符集的字会落到系统 CJK 字体）：
- *
- *     @import url("https://<你的域名>/maple-core.css");
- *     body, .comment, textarea, input, button { font-family: "Maple Mono NF CN", ui-monospace, monospace; }
- *
- *   `/maple-core.css` 是稳定地址（`/fonts/` 下那份是哈希名，跨源配置跟不上）；字体文件带
- *   `Access-Control-Allow-Origin: *`（见 src/utils/deploy/deploy-policy.ts），跨源能取。
- *   不去动 remark42 的主题也没关系：那边本来就不用本站字体，页面上的其它文字不受影响。
- * - 私密文章不渲染本组件（在 [slug].astro 的私密分支里就不存在）
+ * 评论区容器：按 `comments.provider` 分发到单一实现（`remark42` / `giscus`）。
+ * provider 为 `none` 时整块不渲染，不留空壳、不注入第三方脚本。
+ * 私密文章在 [slug].astro 的私密分支里不引用本组件。
  */
-import { remark42, isRemark42Enabled } from "../config";
-
-const { host, siteId } = remark42;
+import Remark42 from "./Remark42.astro";
+import Giscus from "./Giscus.astro";
+import { comments } from "../config";
 ---
 
 {
-  isRemark42Enabled && host && siteId && (
+  comments.provider !== "none" && (
     <section class="comments" data-pagefind-ignore>
       <div class="sec-head">
         <span class="sticker pink">评论</span>
         <span class="rule" />
       </div>
-      <div id="remark42" data-comments-host data-host={host} data-site-id={siteId} />
+      {comments.provider === "remark42" && (
+        <Remark42 host={comments.host} siteId={comments.siteId} />
+      )}
+      {comments.provider === "giscus" && <Giscus config={comments.config} />}
     </section>
   )
 }
-
-<script>
-  const LOAD_MARGIN = "200px";
-
-  const hostEl = document.querySelector<HTMLElement>("[data-comments-host]");
-  const host = hostEl?.dataset.host;
-  const siteId = hostEl?.dataset.siteId;
-
-  if (hostEl && host && siteId) {
-    let loaded = false;
-
-    const currentTheme = (): "light" | "dark" =>
-      document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-
-    const inject = () => {
-      if (loaded) return;
-      loaded = true;
-      const config = {
-        host,
-        site_id: siteId,
-        url: window.location.origin + window.location.pathname,
-        components: ["embed"],
-        theme: currentTheme(),
-        locale: "zh",
-      };
-      (window as unknown as { remark_config?: typeof config }).remark_config = config;
-
-      // 与 remark42 官方 embed 片段一致：支持 module 时用 .mjs，否则 .js
-      const target = document.head || document.body;
-      for (const component of config.components) {
-        const script = document.createElement("script");
-        let ext = ".js";
-        if ("noModule" in script) {
-          script.type = "module";
-          ext = ".mjs";
-        } else {
-          script.async = true;
-        }
-        script.defer = true;
-        script.src = `${config.host}/web/${component}${ext}`;
-        target.appendChild(script);
-      }
-    };
-
-    // 滚动接近评论区时才加载 remark42 资源
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((en) => en.isIntersecting)) {
-          inject();
-          io.disconnect();
-        }
-      },
-      { rootMargin: LOAD_MARGIN },
-    );
-    io.observe(hostEl);
-
-    // 跟随站点明暗主题（remark42 就绪后提供 REMARK42.changeTheme）
-    const remark42Global = () =>
-      (window as unknown as { REMARK42?: { changeTheme?: (t: string) => void } }).REMARK42;
-    new MutationObserver(() => {
-      remark42Global()?.changeTheme?.(currentTheme());
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  }
-</script>
 
 <style>
   .comments {

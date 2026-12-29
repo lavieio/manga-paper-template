@@ -24,7 +24,7 @@ Built with Astro, MangaPaper generates a fully static site, so you do not need t
 - **Static full-text search:** Pagefind generates the search index at build time and supports Chinese queries.
 - **SEO and sharing:** Generates a sitemap, RSS feed, and `robots.txt`, plus 1200 × 630 OG images for public posts. In production builds, drafts and private posts are excluded from public indexes and do not receive share images; drafts remain previewable under `npm run dev`.
 - **Private posts:** Content is encrypted with AES-256-GCM during the build; only ciphertext is published to the static site. Readers enter a password at `/private`, where content is decrypted in the browser.
-- **Optional integrations:** remark42 comments, Google Analytics 4, Google Search Console verification, and Vercel Web Analytics / Speed Insights.
+- **Optional integrations:** remark42 or Giscus comments (choose one), Google Analytics 4, Google Search Console verification, and Vercel Web Analytics / Speed Insights.
 - **Static-hosting friendly:** Supports Vercel and Cloudflare Pages, generating deployment configuration and security headers from environment variables.
 
 ## 🚀 Quick start
@@ -124,6 +124,15 @@ export default defineConfig({
     { label: "Weibo", url: "https://weibo.com/you", icon: "weibo" },
     { label: "Friends", url: "https://example.com", icon: "/icons/friend.svg" },
   ],
+  // comments: {
+  //   provider: "giscus", // Optional: "none" / "remark42" / "giscus"
+  //   giscus: {
+  //     repo: "owner/repo",
+  //     repoId: "R_kgDO...",
+  //     category: "Announcements",
+  //     categoryId: "DIC_kwDO...",
+  //   },
+  // },
 });
 ```
 
@@ -140,6 +149,7 @@ export default defineConfig({
 | `posts.share` | Optional: post share button config (`enabled` and `channels`: `copy` / `x` / `weibo` / `native`) |
 | `posts.authorCard` | Optional: whether to show the author card below public posts; defaults to `true` |
 | `socials[]` | Homepage shortcuts and author-card links, displayed in array order; `primary: true` highlights the main link. Set it on at most one item. |
+| `comments` | Optional: comment provider config (`provider`: `"none"` / `"remark42"` / `"giscus"`). When omitted, remark42 is enabled automatically if its env vars are set |
 
 The `{year}` placeholder in `site.footer.copyright` is replaced with the current year in the site time zone. `site.footer.links` is intended for ICP / public-security filings or other footer entries; the row is not rendered when the list is empty.
 
@@ -275,7 +285,7 @@ Private posts are excluded from public post listings, archives, tags, categories
 
 ### Optional integrations
 
-- **remark42:** Enabled when both `PUBLIC_REMARK42_HOST` and `PUBLIC_REMARK42_SITE_ID` are set. Comments appear only on public posts.
+- **remark42 / Giscus comments:** Choose a single provider via `comments.provider` in `manga-paper.config.ts` (`"none"` / `"remark42"` / `"giscus"`). When omitted, remark42 is still enabled automatically if both `PUBLIC_REMARK42_HOST` and `PUBLIC_REMARK42_SITE_ID` are set. For Giscus, fill in the public fields under `comments.giscus` (`repo`, `repoId`, `category`, `categoryId`, etc.); CSP automatically allows `https://giscus.app`. Comments only render on public posts and follow the light/dark theme.
 - **Google Analytics 4:** Enabled by `PUBLIC_GA_MEASUREMENT_ID` and loaded only in production builds on pages not marked `noindex`. GA4 may use cookies; configure consent controls according to your audience and applicable laws.
 - **Google Search Console:** Verify with a DNS TXT record or an HTML meta tag. After verification, submit `https://your-domain/sitemap-index.xml`.
 - **Vercel Web Analytics / Speed Insights:** Available only on Vercel. The two options can be enabled independently. The template does not load their scripts unless enabled.

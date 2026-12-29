@@ -24,7 +24,7 @@ MangaPaper 是一个漫画稿纸风格的开源博客模板。点阵纸背景、
 - **静态全文搜索**：集成 Pagefind，构建时生成索引，支持中文检索。
 - **SEO 与分享**：生成 sitemap、RSS、robots.txt，并为公开文章生成 1200 × 630 OG 分享图；生产构建中草稿与私密文章不会进入公开索引或生成分享图，草稿在 `npm run dev` 下仍可预览。
 - **私密文章**：构建时使用 AES-256-GCM 加密，静态站点只发布密文；访客在 `/private` 页面输入密码后，由浏览器解密内容。
-- **按需启用的集成**：remark42 评论、Google Analytics 4、Google Search Console 验证，以及 Vercel Web Analytics / Speed Insights。
+- **按需启用的集成**：remark42 或 Giscus 评论（二选一）、Google Analytics 4、Google Search Console 验证，以及 Vercel Web Analytics / Speed Insights。
 - **静态托管友好**：支持 Vercel 和 Cloudflare Pages，并根据环境变量生成相应的部署配置与安全响应头。
 
 ## 🚀 快速开始
@@ -124,6 +124,15 @@ export default defineConfig({
     { label: "微博", url: "https://weibo.com/you", icon: "weibo" },
     { label: "友链", url: "https://example.com", icon: "/icons/friend.svg" },
   ],
+  // comments: {
+  //   provider: "giscus", // 可选："none" / "remark42" / "giscus"
+  //   giscus: {
+  //     repo: "owner/repo",
+  //     repoId: "R_kgDO...",
+  //     category: "Announcements",
+  //     categoryId: "DIC_kwDO...",
+  //   },
+  // },
 });
 ```
 
@@ -140,6 +149,7 @@ export default defineConfig({
 | `posts.share` | 可选：文章分享按钮配置（`enabled` 与 `channels`：`copy` / `x` / `weibo` / `native`） |
 | `posts.authorCard` | 可选：是否在公开文章末尾显示作者卡片，默认 `true` |
 | `socials[]` | 首页快捷入口与文末作者卡片的入口列表，数组顺序即显示顺序；`primary: true` 用于突出主入口，最多设置一个 |
+| `comments` | 可选：评论系统配置（`provider`: `"none"` / `"remark42"` / `"giscus"`）；缺省时若已配齐 remark42 环境变量则自动启用 remark42 |
 
 `site.footer.copyright` 里的 `{year}` 会替换成站点时区下的当前年份；`site.footer.links` 适合放 ICP 备案、公安备案或其它页脚入口，内容为空时整行不渲染。
 
@@ -275,7 +285,7 @@ stats: true
 
 ### 可选集成
 
-- **remark42**：同时配置 `PUBLIC_REMARK42_HOST` 和 `PUBLIC_REMARK42_SITE_ID` 后启用；评论区只显示在公开文章中。
+- **remark42 / Giscus 评论**：通过 `manga-paper.config.ts` 的 `comments.provider` 单选一个（`"none"` / `"remark42"` / `"giscus"`）。缺省时若同时配置了 `PUBLIC_REMARK42_HOST` 和 `PUBLIC_REMARK42_SITE_ID`，会兼容自动启用 remark42；切换 Giscus 时填入 `comments.giscus` 公开参数（`repo` / `repoId` / `category` / `categoryId` 等），CSP 会自动放行 `https://giscus.app`。评论区只在公开文章中渲染，并自动跟随明暗主题。
 - **Google Analytics 4**：配置 `PUBLIC_GA_MEASUREMENT_ID` 后启用；只在生产构建且非 `noindex` 页面加载。GA4 可能使用 Cookie，请根据目标地区与适用法规配置访客同意机制。
 - **Google Search Console**：可以使用 DNS TXT（通常更方便）或 HTML meta 标记验证。验证后提交 `https://你的域名/sitemap-index.xml`。
 - **Vercel Web Analytics / Speed Insights**：仅适用于 Vercel 部署，两个开关可以独立启用。未启用时，模板不会主动加载对应统计脚本。

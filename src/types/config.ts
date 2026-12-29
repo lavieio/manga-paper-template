@@ -83,6 +83,44 @@ export interface PostShareConfig {
   readonly channels?: readonly ShareChannel[];
 }
 
+/** 评论服务提供方 */
+export type CommentProvider = "none" | "remark42" | "giscus";
+
+/** Giscus 讨论映射方式 */
+export type GiscusMapping = "pathname" | "url" | "title" | "og:title";
+
+/** Giscus 评论输入框位置 */
+export type GiscusInputPosition = "top" | "bottom";
+
+/** Giscus 公开配置（来自 https://giscus.app 生成的片段，全部为公开值） */
+export interface GiscusConfig {
+  /** GitHub 仓库，形如 `owner/repo` */
+  readonly repo: string;
+  /** GitHub 仓库 ID（data-repo-id） */
+  readonly repoId: string;
+  /** Discussions 分类名（data-category） */
+  readonly category: string;
+  /** Discussions 分类 ID（data-category-id） */
+  readonly categoryId: string;
+  /** 页面与 Discussion 的映射方式；默认 `pathname` */
+  readonly mapping?: GiscusMapping;
+  /** 是否开启严格标题匹配；默认 `false` */
+  readonly strict?: boolean;
+  /** 是否启用主帖表情回应；默认 `true` */
+  readonly reactionsEnabled?: boolean;
+  /** 评论框位置；默认 `top` */
+  readonly inputPosition?: GiscusInputPosition;
+  /** 界面语言（如 `zh-CN` / `en`）；默认跟随 `site.lang` */
+  readonly lang?: string;
+}
+
+/** 评论系统配置（单选一个 provider；缺省时若已配 remark42 环境变量则自动兼容启用 remark42） */
+export interface CommentsConfig {
+  readonly provider?: CommentProvider;
+  /** provider 为 `"giscus"` 时必填 */
+  readonly giscus?: GiscusConfig;
+}
+
 export interface MangaPaperConfig {
   /** 站点身份与文案 */
   readonly site: SiteIdentityConfig;
@@ -106,6 +144,8 @@ export interface MangaPaperConfig {
    * 不写在这里（见 `src/config.ts` 的 `homeSocials`）。
    */
   readonly socials: readonly Social[];
+  /** 可选：评论系统配置（`none` / `remark42` / `giscus`，单选） */
+  readonly comments?: CommentsConfig;
 }
 
 /** 与 Astro 的 `defineConfig` 同一个手势：只为类型提示与将来的配置校验留一个入口 */
