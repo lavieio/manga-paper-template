@@ -66,5 +66,16 @@
   .sticker.violet { background: var(--violet); transform: rotate(-1.1deg); }
   .sticker.lime { background: var(--lime); transform: rotate(1.3deg); }
   .sticker.red { background: var(--red); color: var(--on-dark-fill); transform: rotate(-1.2deg); }
+
+  .series-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    white-space: nowrap;
+  }
   
   

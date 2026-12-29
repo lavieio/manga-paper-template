@@ -17,6 +17,8 @@ const blog = defineCollection({
     // 可省略：缺省取文章所在一级子目录名（tech/ → tech）；根目录文件必须显式填写
     category: z.string().optional(),
     tags: z.array(z.string()).default([]),
+    series: z.string().optional(),
+    seriesOrder: z.number().int().min(0).optional(),
     featured: z.boolean().default(false),
     private: z.boolean().default(false),
     draft: z.boolean().default(false),

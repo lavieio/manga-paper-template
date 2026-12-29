@@ -1,0 +1,43 @@
+---
+/**
+ * 系列页：`/series/<系列>/`（第 1 页）与 `/series/<系列>/<N>/`（第 2 页起）。
+ * 按系列阅读顺序排列，复用 ArticleList 组件与 `posts.perPage` 分页。
+ */
+import Base from "../../../layouts/Base.astro";
+import ArticleList from "../../../components/ArticleList.astro";
+import { posts as postsConfig } from "../../../config";
+import { getPublishedPosts, seriesUrl } from "../../../utils/content/posts";
+import { summarizeSeries } from "../../../utils/content/series";
+import type { GetStaticPathsOptions } from "astro";
+
+export const PAGE_SIZE = postsConfig.perPage;
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  const posts = await getPublishedPosts();
+  const seriesList = summarizeSeries(posts);
+  return seriesList.flatMap((series) =>
+    paginate([...series.posts], {
+      pageSize: PAGE_SIZE,
+      params: { name: series.name },
+      props: { name: series.name },
+    }),
+  );
+}
+
+const { name, page } = Astro.props;
+---
+
+<Base
+  title={`系列 · ${name}${page.currentPage === 1 ? "" : ` · 第 ${page.currentPage} 页`}`}
+  description={`系列「${name}」下的 ${page.total} 篇文章，按阅读顺序排列。`}
+>
+  <ArticleList
+    heading={name}
+    count={page.total}
+    page={page}
+    base={seriesUrl(name)}
+    backHref="/series/"
+    backLabel="← 全部系列"
+    showPageNote
+  />
+</Base>

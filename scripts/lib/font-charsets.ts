@@ -40,8 +40,9 @@ export interface FontWeightPlan {
  * - 引用斜体 400i 已移除：全站只有 `blockquote` 用斜体（`prose.css`，与 `demos/comic` 定稿一致），
  *   浏览器按 `font-synthesis` 从 400 面合成倾斜，省一份 380 KB 的字面。
  *
- * `assets/fonts/` 里的 SemiBold 仍要留：构建期渲染 OG 卡片直接读 TTF（`src/utils/og/font.ts` 用
- * 400/600/700）。Italic 目前没有消费者，留着只为随时能试回来。
+ * `assets/fonts/` 仅保留 3 个完整字体：Regular / Bold 供浏览器与 OG 卡片共用，
+ * SemiBold 供构建期渲染 OG 卡片使用（`src/utils/og/font.ts` 用 400/600/700）。
+ * 未被任何路径使用的 Italic 已移除。
  */
 export const FONT_WEIGHTS: readonly FontWeightPlan[] = [
   { label: "400", cssWeight: 400, italic: false, file: "MapleMono-NF-CN-Regular.ttf" },

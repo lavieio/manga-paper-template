@@ -7,6 +7,7 @@ import TableOfContents from "../../components/TableOfContents.astro";
 import BackToTop from "../../components/BackToTop.astro";
 import Comments from "../../components/Comments.astro";
 import PrivateUnlock from "../../components/PrivateUnlock.astro";
+import SeriesNav from "../../components/SeriesNav.astro";
 import { site, categoryColors } from "../../config";
 import { encryptText, getPrivatePassword, type EncryptedPayload } from "../../utils/crypto/private-crypto";
 import {
@@ -15,8 +16,10 @@ import {
   getCategory,
   categoryUrl,
   tagUrl,
+  seriesUrl,
   postUrl,
 } from "../../utils/content/posts";
+import { getSeriesContext } from "../../utils/content/series";
 import { categoryColor } from "../../utils/content/category";
 import { estimateReadTime } from "../../utils/content/readtime";
 import { formatDate } from "../../utils/content/format";
@@ -37,12 +40,13 @@ export async function getStaticPaths() {
         post,
         prev: pubIdx >= 0 ? (publicOnly[pubIdx + 1] ?? null) : null,
         next: pubIdx >= 0 ? (publicOnly[pubIdx - 1] ?? null) : null,
+        seriesContext: post.data.private ? null : getSeriesContext(publicOnly, post),
       },
     };
   });
 }
 
-const { post, prev, next } = Astro.props;
+const { post, prev, next, seriesContext } = Astro.props;
 const { Content, headings } = await render(post);
 const category = getCategory(post);
 const categoryStickerColor = categoryColor(category, categoryColors);
@@ -115,6 +119,13 @@ const jsonLd = privatePayload
               {category}
             </a>
             {
+              seriesContext && (
+                <a class="sticker pink" href={seriesUrl(seriesContext.name)}>
+                  系列 · {seriesContext.name} ({seriesContext.index + 1}/{seriesContext.total})
+                </a>
+              )
+            }
+            {
               post.data.tags.map((tag: string) => (
                 <a class="sticker blue" href={tagUrl(tag)}>
                   {tag}
@@ -136,6 +147,8 @@ const jsonLd = privatePayload
           <span data-pagefind-meta="color" hidden>{categoryStickerColor}</span>
           <Content />
         </article>
+
+        {seriesContext && <SeriesNav context={seriesContext} />}
 
         <nav class="post-nav">
           {

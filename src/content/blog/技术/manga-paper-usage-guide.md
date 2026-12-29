@@ -2,6 +2,8 @@
 title: MangaPaper 使用指南：从改配置到部署上线
 description: 从创建仓库、配置站点信息与关于页，到编写文章、设置环境变量，再到部署至 Vercel 或 Cloudflare Pages，一步步搭建自己的 MangaPaper 博客。
 tags: [博客, 开源]
+series: MangaPaper指南
+seriesOrder: 2
 date: 2026-10-14
 updated: 2026-10-22
 ---

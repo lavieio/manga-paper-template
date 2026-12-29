@@ -1,4 +1,7 @@
 import { getCollection, type CollectionEntry } from "astro:content";
+import { getSeries } from "./series.ts";
+
+export { getSeries };
 
 export type BlogPost = CollectionEntry<"blog">;
 
@@ -25,6 +28,23 @@ const TAXONOMY_FORBIDDEN = /[/?#]/;
 
 let printedCategories = false;
 
+/** 校验可选的系列元数据：禁空白、禁路由特殊字符、seriesOrder 必须配套 series */
+function assertValidSeries(post: BlogPost): void {
+  const rawSeries = post.data.series;
+  if (rawSeries !== undefined) {
+    const series = rawSeries.trim();
+    if (!series) {
+      throw new Error(`[content] 文章 "${post.id}" 的 series 不能为空白`);
+    }
+    if (TAXONOMY_FORBIDDEN.test(series)) {
+      throw new Error(`[content] 文章 "${post.id}" 的系列 "${series}" 含非法字符 / ? #`);
+    }
+  }
+  if (post.data.seriesOrder !== undefined && !rawSeries?.trim()) {
+    throw new Error(`[content] 文章 "${post.id}" 设置了 seriesOrder 但未填写 series`);
+  }
+}
+
 /** 构建期硬校验：任何违规直接抛错中止构建 */
 function assertValidPost(post: BlogPost): void {
   const slug = getPostSlug(post);
@@ -47,6 +67,7 @@ function assertValidPost(post: BlogPost): void {
       throw new Error(`[content] 文章 "${post.id}" 的标签 "${tag}" 含非法字符 / ? #`);
     }
   }
+  assertValidSeries(post);
 }
 
 /** 同一 basename 出现在不同目录会造成 URL 冲突，构建期拦截 */
@@ -145,6 +166,11 @@ export function categoryUrl(category: string): string {
 /** 标签页第 1 页的地址（第 2 页起 `<base>N/`） */
 export function tagUrl(tag: string): string {
   return `/tags/${toUrlSegment(tag)}/`;
+}
+
+/** 系列页第 1 页的地址（第 2 页起 `<base>N/`） */
+export function seriesUrl(series: string): string {
+  return `/series/${toUrlSegment(series)}/`;
 }
 
 export interface SiteStats {

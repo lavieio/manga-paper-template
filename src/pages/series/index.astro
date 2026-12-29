@@ -1,0 +1,51 @@
+---
+import "../../styles/taxonomy.css";
+import Base from "../../layouts/Base.astro";
+import { categoryColors } from "../../config";
+import { categoryColor } from "../../utils/content/category";
+import { getPublishedPosts, seriesUrl } from "../../utils/content/posts";
+import { summarizeSeries } from "../../utils/content/series";
+
+const posts = await getPublishedPosts();
+const seriesList = summarizeSeries(posts);
+const totalSeriesPosts = seriesList.reduce((sum, item) => sum + item.count, 0);
+---
+
+<Base
+  title="系列"
+  description={`全部 ${seriesList.length} 个系列，共 ${totalSeriesPosts} 篇文章——按阅读顺序连载。`}
+>
+  <div class="browse-head">
+    <div class="browse-kicker">
+      <span class="sticker pink">// SERIES</span>
+      <span class="rule"></span>
+    </div>
+    <h1>系列</h1>
+    <p class="browse-sub">把成套的主题文章编成小册子——按设定顺序或发布时间从头读到尾。</p>
+    <div class="browse-meta">
+      <span><b>{seriesList.length}</b> 个系列</span>
+      <span><b>{totalSeriesPosts}</b> 篇文章</span>
+    </div>
+  </div>
+
+  {
+    seriesList.length === 0 ? (
+      <p class="empty">还没有系列文章。</p>
+    ) : (
+      <section class="category-grid" aria-label="全部系列">
+        {seriesList.map(({ name, count, latest }) => (
+          <a class="category-card" href={seriesUrl(name)}>
+            <div class="top">
+              <span class={`sticker ${categoryColor(name, categoryColors)}`}>{name}</span>
+              <span class="count">{count} 篇</span>
+            </div>
+            <p class="latest">
+              最新：<b>{latest.data.title}</b>
+            </p>
+            <span class="open">查看系列 →</span>
+          </a>
+        ))}
+      </section>
+    )
+  }
+</Base>

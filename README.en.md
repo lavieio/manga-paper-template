@@ -18,8 +18,8 @@ Built with Astro, MangaPaper generates a fully static site, so you do not need t
 
 - **Comic-paper design:** Dotted background, hard borders, directional hard shadows, sticker labels, and light/dark themes.
 - **Self-hosted fonts:** Uses Maple Mono NF CN and generates font subsets from site content during the build, without relying on a third-party font CDN.
-- **Complete content organization:** Featured posts, a category index, tags, an explore hub, an archive timeline, drafts (previewable in dev), and pagination (8 posts per page by default).
-- **Explore hub and category index:** `/explore/` gathers category and tag entry points, and `/categories/` lists all categories. The all-posts page is a flat paginated feed; categories and tags are reached through the explore hub, and the main navigation stays at five items.
+- **Complete content organization:** Featured posts, a category index, tags, series, an explore hub, an archive timeline, drafts (previewable in dev), and pagination (8 posts per page by default).
+- **Explore hub and category/series indexes:** `/explore/` gathers category, tag, and series entry points, `/categories/` lists all categories, and `/series/` lists multi-part series. The all-posts page is a flat paginated feed; categories, tags, and series are reached through the explore hub, and the main navigation stays at five items.
 - **Reading enhancements:** Table of contents with scroll highlighting, one-click code copying, PhotoSwipe image lightbox, and build-time image dimensions to help reduce layout shifts.
 - **Static full-text search:** Pagefind generates the search index at build time and supports Chinese queries.
 - **SEO and sharing:** Generates a sitemap, RSS feed, and `robots.txt`, plus 1200 × 630 OG images for public posts. In production builds, drafts and private posts are excluded from public indexes and do not receive share images; drafts remain previewable under `npm run dev`.
@@ -183,6 +183,8 @@ Posts use Markdown with frontmatter metadata:
 title: Post title
 description: Summary used for SEO, RSS, and share cards
 tags: [Engineering, Notes]
+series: Series Name      # Optional: group into a series with /series/ pages and in-post navigation
+seriesOrder: 1           # Optional: reading order inside the series (ascending int; falls back to date)
 featured: true           # Optional: include in the homepage featured carousel
 draft: false             # Optional: true previews in dev only; excluded from production builds
 private: false           # Optional: true encrypts the post as private content
@@ -191,6 +193,8 @@ cover: /images/cover.png # Optional: cover image
 
 Write your post here.
 ```
+
+`seriesOrder` requires `series`. Within a series, posts with `seriesOrder` come first in ascending order, followed by posts without it sorted chronologically (oldest first).
 
 You normally do not need to update `date` or `updated` manually. Git hooks handle them based on commit messages:
 
@@ -243,7 +247,7 @@ stats: true
 
 The template derives a key with PBKDF2 (SHA-256, 600,000 iterations) and encrypts content with AES-256-GCM. The unlocked state is stored in browser `localStorage` for one hour by default; adjust it with `PUBLIC_UNLOCK_TTL_HOURS`.
 
-Private posts are excluded from public post listings, archives, tags, categories, RSS, the sitemap, and the search index. Related pages are also marked `noindex`.
+Private posts are excluded from public post listings, archives, tags, categories, series, RSS, the sitemap, and the search index. Related pages are also marked `noindex`.
 
 > **Security note:** Set the source repository containing real private posts to Private. `noindex` is a search-engine hint, not access control. Use a strong password and keep backups; the template cannot recover content if the password is lost.
 
