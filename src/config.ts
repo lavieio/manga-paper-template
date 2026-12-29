@@ -2,7 +2,7 @@
  * 内部已解析配置：把仓根 `manga-paper.config.ts`（使用者唯一入口）套上默认值后的固定形状。
  *
  * 消费方一律从这里 import，不直接读用户配置——将来加默认值 / 校验只改这一处。
- * env 驱动的可选能力（remark42 / GA4 / Vercel 观测）也在这里合并：它们是部署期与密钥，
+ * env 驱动的可选能力（GA4 / GSC / Vercel 观测）也在这里合并：它们是部署期与密钥，
  * 不进仓里的配置文件。
  */
 import userConfig from "../manga-paper.config";
@@ -43,24 +43,12 @@ export const categoryColors = resolveCategoryColors(userConfig.categories?.color
  */
 export const homeSocials = resolveSocials([...userConfig.socials, RSS_SOCIAL]);
 
-/**
- * 评论系统：单选一个 provider（none / remark42 / giscus）。
- * 缺省时若 env 配齐 PUBLIC_REMARK42_HOST 与 PUBLIC_REMARK42_SITE_ID，会自动启用 remark42。
- */
+/** 评论系统：单选一个 provider（none / remark42 / giscus），全部配置来自 manga-paper.config.ts */
 export const comments: ResolvedCommentsConfig = resolveCommentsConfig(userConfig.comments, {
-  remark42Host: import.meta.env.PUBLIC_REMARK42_HOST as string | undefined,
-  remark42SiteId: import.meta.env.PUBLIC_REMARK42_SITE_ID as string | undefined,
   defaultLang: site.lang,
 });
 
 export const isCommentsEnabled = comments.provider !== "none";
-
-export const remark42 =
-  comments.provider === "remark42"
-    ? { host: comments.host, siteId: comments.siteId }
-    : { host: undefined, siteId: undefined };
-
-export const isRemark42Enabled = comments.provider === "remark42";
 
 /**
  * 访问统计（GA4）与搜索引擎验证（GSC）：全部从 env 读取，不设硬编码占位。

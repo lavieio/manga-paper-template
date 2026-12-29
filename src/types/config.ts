@@ -92,6 +92,14 @@ export type GiscusMapping = "pathname" | "url" | "title" | "og:title";
 /** Giscus 评论输入框位置 */
 export type GiscusInputPosition = "top" | "bottom";
 
+/** remark42 公开配置（自建 remark42 实例的前端公开参数） */
+export interface Remark42Config {
+  /** remark42 实例根地址，必须为合法的 http(s) URL（例如 `https://comments.example.com`） */
+  readonly host: string;
+  /** remark42 站点标识（site_id） */
+  readonly siteId: string;
+}
+
 /** Giscus 公开配置（来自 https://giscus.app 生成的片段，全部为公开值） */
 export interface GiscusConfig {
   /** GitHub 仓库，形如 `owner/repo` */
@@ -114,9 +122,11 @@ export interface GiscusConfig {
   readonly lang?: string;
 }
 
-/** 评论系统配置（单选一个 provider；缺省时若已配 remark42 环境变量则自动兼容启用 remark42） */
+/** 评论系统配置（单选一个 provider；缺省为 `"none"`） */
 export interface CommentsConfig {
   readonly provider?: CommentProvider;
+  /** provider 为 `"remark42"` 时必填 */
+  readonly remark42?: Remark42Config;
   /** provider 为 `"giscus"` 时必填 */
   readonly giscus?: GiscusConfig;
 }

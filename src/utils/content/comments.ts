@@ -8,6 +8,7 @@ import type {
   GiscusConfig,
   GiscusInputPosition,
   GiscusMapping,
+  Remark42Config,
 } from "../../types/config.ts";
 
 export const COMMENT_PROVIDERS: readonly CommentProvider[] = ["none", "remark42", "giscus"];
@@ -36,9 +37,7 @@ export type ResolvedCommentsConfig =
   | { readonly provider: "remark42"; readonly host: string; readonly siteId: string }
   | { readonly provider: "giscus"; readonly config: ResolvedGiscusConfig };
 
-export interface CommentsEnv {
-  readonly remark42Host?: string;
-  readonly remark42SiteId?: string;
+export interface CommentsResolveOptions {
   readonly defaultLang?: string;
 }
 
@@ -90,17 +89,29 @@ function resolveGiscus(
   };
 }
 
-function resolveRemark42(env: CommentsEnv): ResolvedCommentsConfig {
-  const host = env.remark42Host?.trim().replace(/\/+$/, "") ?? "";
-  const siteId = env.remark42SiteId?.trim() ?? "";
-  if (!host || !siteId) return { provider: "none" };
+function resolveRemark42(raw: Remark42Config | undefined): ResolvedCommentsConfig {
+  if (!raw) throw new Error('[comments] provider 为 "remark42" 时必须配置 comments.remark42');
+
+  const rawHost = requireText(raw.host, "remark42.host");
+  let parsed: URL;
+  try {
+    parsed = new URL(rawHost);
+  } catch {
+    throw new Error(`[comments] remark42.host 必须是合法的 http(s) URL：「${rawHost}」`);
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error(`[comments] remark42.host 必须是合法的 http(s) URL：「${rawHost}」`);
+  }
+
+  const host = rawHost.replace(/\/+$/, "");
+  const siteId = requireToken(raw.siteId, "remark42.siteId");
   return { provider: "remark42", host, siteId };
 }
 
-/** 解析评论配置：显式 provider 优先；缺省时若 remark42 env 齐备则自动兼容启用 */
+/** 解析评论配置：单选一个 provider，全部配置来自 manga-paper.config.ts，缺省为 "none" */
 export function resolveCommentsConfig(
   input: CommentsConfig | undefined,
-  env: CommentsEnv = {},
+  options: CommentsResolveOptions = {},
 ): ResolvedCommentsConfig {
   const explicit = input?.provider;
   if (explicit !== undefined && !COMMENT_PROVIDERS.includes(explicit)) {
@@ -109,10 +120,9 @@ export function resolveCommentsConfig(
     );
   }
 
-  const hasRemark42Env = Boolean(env.remark42Host?.trim() && env.remark42SiteId?.trim());
-  const provider: CommentProvider = explicit ?? (hasRemark42Env ? "remark42" : "none");
+  const provider: CommentProvider = explicit ?? "none";
 
   if (provider === "none") return { provider: "none" };
-  if (provider === "remark42") return resolveRemark42(env);
-  return { provider: "giscus", config: resolveGiscus(input?.giscus, env.defaultLang) };
+  if (provider === "remark42") return resolveRemark42(input?.remark42);
+  return { provider: "giscus", config: resolveGiscus(input?.giscus, options.defaultLang) };
 }
