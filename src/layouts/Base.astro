@@ -5,8 +5,16 @@ import "../styles/card.css";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import Analytics from "../components/Analytics.astro";
+import ConsentBanner from "../components/ConsentBanner.astro";
 import VercelInsights from "../components/VercelInsights.astro";
-import { site, ui, analytics, isAnalyticsEnabled, isVercelInsightsEnabled } from "../config";
+import {
+  site,
+  ui,
+  analytics,
+  privacy,
+  isAnalyticsEnabled,
+  isVercelInsightsEnabled,
+} from "../config";
 import { FONT_PRELOAD } from "../utils/font/assets";
 import { serializeJsonLd, type JsonLdNode } from "../utils/content/structured-data";
 import { siteShareImage, type ShareImage } from "../utils/og/share";
@@ -201,6 +209,7 @@ const faviconType = FAVICON_TYPES[faviconExt];
       节点可以放在这里：组件内部自己攒队列 + 空闲加载，不阻塞首屏。
     */}
     {isAnalyticsEnabled && !noindex && import.meta.env.PROD && <Analytics />}
+    {isAnalyticsEnabled && privacy.consent && !noindex && import.meta.env.PROD && <ConsentBanner />}
     {/*
       Vercel 原生观测（Web Analytics / Speed Insights）：同源脚本，无需 CSP。
       未配置 / 非 Vercel / 非生产构建均在组件内部拦下；页面 noindex（私密文章、/private、404）在这里排除。

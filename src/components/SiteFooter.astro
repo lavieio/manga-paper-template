@@ -1,6 +1,6 @@
 ---
 import SocialIcon from "./SocialIcon.astro";
-import { site, ui } from "../config";
+import { privacy, site, ui } from "../config";
 import { getYear } from "../utils/content/format";
 
 // 构建期年份：按站点时区取，静态产物自带正确年份；跨年后由页尾内联脚本按 site.timeZone 修正
@@ -29,6 +29,12 @@ const copyrightParts = site.footer.copyright.split("{year}");
         <SocialIcon icon={{ kind: "builtin", name: "rss" }} size={10} />
         {ui.common.rssLabel}
       </a>
+
+      {
+        privacy.showFooterLink && (
+          <a class="privacy-link" href="/privacy/">{ui.privacy.footerLink}</a>
+        )
+      }
 
       <a class="private-link" href="/private/" title={ui.common.privateLinkTitle}>
         <svg class="seal-mark" viewBox="0 0 16 16" width="11" height="11" aria-hidden="true">

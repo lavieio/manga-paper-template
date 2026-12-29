@@ -1,0 +1,128 @@
+---
+/**
+ * 统计 Cookie 同意横幅（非阻塞底部提示条）。
+ *
+ * 仅在 `isAnalyticsEnabled && privacy.consent && !noindex && import.meta.env.PROD` 时挂载。
+ * 「拒绝」与「接受」采用完全等价的尺寸、字重与描边，杜绝诱导式设计（dark patterns）。
+ */
+import { ui } from "../config";
+---
+
+<aside
+  class="consent-banner"
+  data-consent-banner
+  role="region"
+  aria-label={ui.privacy.bannerAria}
+  hidden
+>
+  <div class="consent-copy">
+    <p class="consent-title">{ui.privacy.bannerTitle}</p>
+    <p class="consent-desc">
+      {ui.privacy.bannerBody}
+      <a class="consent-link" href="/privacy/">{ui.privacy.learnMore}</a>
+    </p>
+  </div>
+  <div class="consent-actions">
+    <button class="consent-btn" type="button" data-consent-deny>{ui.privacy.denyBtn}</button>
+    <button class="consent-btn" type="button" data-consent-grant>{ui.privacy.acceptBtn}</button>
+  </div>
+</aside>
+
+<script>
+  import { initConsent } from "../scripts/consent";
+  initConsent();
+  document.addEventListener("astro:page-load", initConsent);
+</script>
+
+<style>
+  .consent-banner {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    z-index: 90;
+    transform: translateX(-50%);
+    width: min(680px, calc(100vw - 24px));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 16px;
+    border: 3px solid var(--ink);
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+  }
+  .consent-copy {
+    min-width: 0;
+  }
+  .consent-title {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 4px;
+  }
+  .consent-desc {
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+  .consent-link {
+    display: inline-block;
+    margin-left: 6px;
+    color: var(--red-ink);
+    border-bottom: 1.5px solid currentColor;
+  }
+  .consent-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+  }
+  .consent-btn {
+    min-width: 72px;
+    min-height: 36px;
+    padding: 6px 14px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--paper);
+    border: 2.5px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    cursor: pointer;
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.12s ease,
+      background-color 0.12s ease;
+  }
+  .consent-btn:hover {
+    background: var(--card);
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .consent-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+  @media (max-width: 640px) {
+    .consent-banner {
+      bottom: 12px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      padding: 12px 14px;
+    }
+    .consent-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .consent-btn {
+      width: 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .consent-btn {
+      transition: none;
+    }
+  }
+</style>

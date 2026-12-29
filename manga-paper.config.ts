@@ -122,4 +122,10 @@ export default defineConfig({
   // rss: {
   //   fullText: false,
   // },
+
+  /** 可选：隐私说明与 GA4 Cookie 同意横幅配置（均默认 false） */
+  // privacy: {
+  //   consent: false,        // 设为 true 后，仅在访客主动同意后才加载 GA4
+  //   showFooterLink: false, // 设为 true 后，在页脚显示 /privacy/ 隐私说明入口
+  // },
 });

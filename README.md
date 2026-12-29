@@ -140,6 +140,10 @@ export default defineConfig({
   //     categoryId: "DIC_kwDO...",
   //   },
   // },
+  // privacy: {
+  //   consent: false,        // 设为 true 后，GA4 仅在访客主动同意后才加载
+  //   showFooterLink: false, // 设为 true 后，在页脚显示 /privacy/ 入口
+  // },
 });
 ```
 
@@ -160,6 +164,7 @@ export default defineConfig({
 | `rss.fullText` | 可选：是否在 RSS 中输出全文 HTML（默认 `false` 仅输出摘要）；同时生成分类/标签独立订阅源 |
 | `socials[]` | 首页快捷入口与文末作者卡片的入口列表，数组顺序即显示顺序；`primary: true` 用于突出主入口，最多设置一个 |
 | `comments` | 可选：评论系统配置（`provider`: `"none"` / `"remark42"` / `"giscus"`，缺省 `"none"`），对应参数统一写在 `comments.remark42` 或 `comments.giscus` |
+| `privacy` | 可选：隐私与同意横幅配置（`consent`: 启用 GA4 时先征求同意再加载；`showFooterLink`: 在页脚显示 `/privacy/` 链接，均默认 `false`） |
 
 `site.footer.copyright` 里的 `{year}` 会替换成站点时区下的当前年份；`site.footer.links` 适合放 ICP 备案、公安备案或其它页脚入口，内容为空时整行不渲染。
 
@@ -329,7 +334,7 @@ stats: true
 ### 可选集成
 
 - **remark42 / Giscus 评论**：统一在 `manga-paper.config.ts` 的 `comments` 中配置（`provider` 单选 `"none"` / `"remark42"` / `"giscus"`，缺省为 `"none"`）。选择 `remark42` 时填入 `comments.remark42`（`host`、`siteId`）；选择 `giscus` 时填入 `comments.giscus`（`repo` / `repoId` / `category` / `categoryId` 等）。CSP 会自动放行对应域名。评论区只在公开文章中渲染，并自动跟随明暗主题。
-- **Google Analytics 4**：配置 `PUBLIC_GA_MEASUREMENT_ID` 后启用；只在生产构建且非 `noindex` 页面加载。GA4 可能使用 Cookie，请根据目标地区与适用法规配置访客同意机制。
+- **Google Analytics 4**：配置 `PUBLIC_GA_MEASUREMENT_ID` 后启用；只在生产构建且非 `noindex` 页面加载。GA4 可能使用 Cookie，开启 `privacy.consent = true` 后会在底部显示等价的「拒绝 / 接受」同意横幅，未同意前不会初始化 `dataLayer` 或请求 `gtag.js`；隐私说明页模板位于 `/privacy/`（`src/pages/privacy.astro`），可通过 `privacy.showFooterLink = true` 挂载到页脚。
 - **Google Search Console**：可以使用 DNS TXT（通常更方便）或 HTML meta 标记验证。验证后提交 `https://你的域名/sitemap-index.xml`。
 - **Vercel Web Analytics / Speed Insights**：仅适用于 Vercel 部署，两个开关可以独立启用。未启用时，模板不会主动加载对应统计脚本。
 
