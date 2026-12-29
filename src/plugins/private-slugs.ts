@@ -60,6 +60,25 @@ export function collectHiddenSlugs(contentDir: string = CONTENT_DIR): string[] {
   return collectHiddenPosts(contentDir).map((post) => post.slug);
 }
 
+/** 公开非草稿文章的 `/posts/<slug>/` → lastmod ISO 字符串（优先 updated，缺省 date） */
+export function collectPostLastmod(contentDir: string = CONTENT_DIR): Map<string, string> {
+  const lastmod = new Map<string, string>();
+  for (const file of walkMarkdown(contentDir)) {
+    const frontmatter = frontmatterOf(file);
+    if (!frontmatter) continue;
+    const isPrivate = /^private:\s*true\s*$/m.test(frontmatter);
+    const isDraft = /^draft:\s*true\s*$/m.test(frontmatter);
+    if (isPrivate || isDraft) continue;
+    const rawDate = field(frontmatter, "updated") || field(frontmatter, "date");
+    if (!rawDate) continue;
+    const parsed = new Date(rawDate);
+    if (Number.isNaN(parsed.getTime())) continue;
+    const slug = file.split(/[\\/]/).pop()!.replace(/\.md$/, "").toLowerCase();
+    lastmod.set(`/posts/${slug}/`, parsed.toISOString());
+  }
+  return lastmod;
+}
+
 /** 内容目录里的全部 Markdown 数量（含隐藏），用于校验索引页数 */
 export function countAllPosts(contentDir: string = CONTENT_DIR): number {
   return walkMarkdown(contentDir).length;

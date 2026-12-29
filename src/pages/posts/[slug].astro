@@ -22,9 +22,9 @@ import {
 } from "../../utils/content/posts";
 import { getSeriesContext } from "../../utils/content/series";
 import { categoryColor } from "../../utils/content/category";
-import { estimateReadTime } from "../../utils/content/readtime";
+import { countWords, estimateReadTime } from "../../utils/content/readtime";
 import { formatDate } from "../../utils/content/format";
-import { blogPostingJsonLd, siteFacts } from "../../utils/content/structured-data";
+import { blogPostingJsonLd, breadcrumbJsonLd, siteFacts } from "../../utils/content/structured-data";
 import { postShareImage } from "../../utils/og/share";
 
 export async function getStaticPaths() {
@@ -96,20 +96,42 @@ const navNext: NavLinkItem | null = useSeriesNav && seriesContext
     ? { href: postUrl(next), label: "下一篇 →", title: next.data.title }
     : null;
 
-const jsonLd = privatePayload
-  ? undefined
-  : blogPostingJsonLd(
-      {
-        url: canonicalUrl,
-        title: post.data.title,
-        description: post.data.description,
-        published: post.data.date,
-        updated: post.data.updated,
-        section: category,
-        keywords: post.data.tags,
-      },
-      siteFacts(site, Astro.site),
-    );
+const jsonLdSite = siteFacts(site, Astro.site);
+const isPublicPost = !privatePayload && !post.data.draft;
+const articleMeta = isPublicPost
+  ? {
+      published: post.data.date,
+      updated: post.data.updated,
+      author: site.author,
+      section: category,
+      tags: post.data.tags,
+    }
+  : undefined;
+
+const jsonLd = isPublicPost
+  ? [
+      blogPostingJsonLd(
+        {
+          url: canonicalUrl,
+          title: post.data.title,
+          description: post.data.description,
+          published: post.data.date,
+          updated: post.data.updated,
+          section: category,
+          keywords: post.data.tags,
+          image: shareImage.url,
+          wordCount: countWords(post.body ?? ""),
+          minutes,
+        },
+        jsonLdSite,
+      ),
+      breadcrumbJsonLd([
+        { name: site.name, url: new URL("/", Astro.site).href },
+        { name: category, url: new URL(categoryUrl(category), Astro.site).href },
+        { name: post.data.title, url: canonicalUrl },
+      ]),
+    ]
+  : undefined;
 ---
 
 <Base
@@ -117,10 +139,11 @@ const jsonLd = privatePayload
   description={privatePayload ? "这篇内容已加密" : post.data.description}
   noindex={!!privatePayload || post.data.draft}
   unlockCheck={!!privatePayload}
-  searchable={!privatePayload && !post.data.draft}
+  searchable={isPublicPost}
   structuredData={jsonLd}
   shareImage={shareImage}
   shareType="article"
+  articleMeta={articleMeta}
 >
   {import.meta.env.DEV && post.data.draft && (
     <div class="draft-banner">

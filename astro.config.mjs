@@ -8,7 +8,7 @@ import rehypeTableScroll from "./src/plugins/rehype-table-scroll.ts";
 import rehypeHeadingAnchors from "./src/plugins/rehype-heading-anchors.ts";
 import rehypeExternalLinks from "./src/plugins/rehype-external-links.ts";
 import userConfig from "./manga-paper.config.ts";
-import { collectHiddenSlugs } from "./src/plugins/private-slugs.ts";
+import { collectHiddenSlugs, collectPostLastmod } from "./src/plugins/private-slugs.ts";
 import { loadEnvFiles } from "./src/utils/env/load-env.ts";
 import { siteUrlOrPlaceholder } from "./src/utils/env/site-url.ts";
 
@@ -25,6 +25,7 @@ process.env.PUBLIC_ON_VERCEL = process.env.VERCEL === "1" ? "1" : "";
 
 // sitemap 排除项：私密/草稿文章、noindex 的 /private
 const hiddenSlugs = collectHiddenSlugs();
+const postLastmod = collectPostLastmod();
 const SITEMAP_EXCLUDED = ["/private", "/search"];
 const siteUrl = siteUrlOrPlaceholder(process.env.SITE_URL);
 const siteOrigin = new URL(siteUrl).origin;
@@ -49,6 +50,16 @@ export default defineConfig({
         }
         if (SITEMAP_EXCLUDED.includes(path)) return false;
         return !hiddenSlugs.some((slug) => path === `/posts/${slug}`);
+      },
+      serialize: (item) => {
+        let pathname = new URL(item.url).pathname;
+        try {
+          pathname = decodeURIComponent(pathname);
+        } catch {
+          /* 保留原值 */
+        }
+        const lastmod = postLastmod.get(pathname.toLowerCase());
+        return lastmod ? { ...item, lastmod } : item;
       },
     }),
   ],
