@@ -194,9 +194,13 @@ const jsonLd = isPublicPost
         </div>
 
         <article class="prose" data-pagefind-body>
-          {/* Pagefind 元数据需在 body 内：搜索结果卡片用它显示分类贴纸 */}
+          {/* Pagefind 元数据需在 body 内：搜索结果卡片用它显示分类贴纸与筛选 */}
           <span data-pagefind-meta="category" hidden>{category}</span>
           <span data-pagefind-meta="color" hidden>{categoryStickerColor}</span>
+          <span data-pagefind-filter="category" hidden>{category}</span>
+          {post.data.tags.map((tag: string) => (
+            <span data-pagefind-filter="tag" hidden>{tag}</span>
+          ))}
           <Content />
         </article>
 

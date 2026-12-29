@@ -206,5 +206,9 @@ const faviconType = FAVICON_TYPES[faviconExt];
       未配置 / 非 Vercel / 非生产构建均在组件内部拦下；页面 noindex（私密文章、/private、404）在这里排除。
     */}
     {isVercelInsightsEnabled && !noindex && <VercelInsights />}
+    <script>
+      import { initSearchShortcut } from "../scripts/search-shortcut";
+      initSearchShortcut();
+    </script>
   </body>
 </html>
