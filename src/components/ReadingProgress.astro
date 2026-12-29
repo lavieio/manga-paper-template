@@ -39,7 +39,11 @@
         }
       }
       .reading-progress-bar {
-        animation: reading-progress-grow auto linear;
+        animation-name: reading-progress-grow;
+        animation-duration: auto;
+        animation-timing-function: linear;
+      }
+      [data-reading-progress-bar] {
         animation-timeline: scroll(root block);
       }
     }
