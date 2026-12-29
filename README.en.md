@@ -140,6 +140,10 @@ export default defineConfig({
   //     categoryId: "DIC_kwDO...",
   //   },
   // },
+  // privacy: {
+  //   consent: false,        // Set true to load GA4 only after explicit visitor opt-in
+  //   showFooterLink: false, // Set true to show the /privacy/ link in the footer
+  // },
 });
 ```
 
@@ -160,6 +164,7 @@ export default defineConfig({
 | `rss.fullText` | Optional: include full post HTML in RSS feeds (defaults to `false` summary-only); category/tag feeds are generated automatically |
 | `socials[]` | Homepage shortcuts and author-card links, displayed in array order; `primary: true` highlights the main link. Set it on at most one item. |
 | `comments` | Optional: comment provider config (`provider`: `"none"` / `"remark42"` / `"giscus"`, defaults to `"none"`). Configure `comments.remark42` or `comments.giscus` right in `manga-paper.config.ts` |
+| `privacy` | Optional: privacy & consent banner config (`consent`: require opt-in before loading GA4; `showFooterLink`: show `/privacy/` in the footer; both default to `false`) |
 
 The `{year}` placeholder in `site.footer.copyright` is replaced with the current year in the site time zone. `site.footer.links` is intended for ICP / public-security filings or other footer entries; the row is not rendered when the list is empty.
 
@@ -329,7 +334,7 @@ Private posts are excluded from public post listings, archives, tags, categories
 ### Optional integrations
 
 - **remark42 / Giscus comments:** Configure comments in one place under `comments` in `manga-paper.config.ts` (`provider`: `"none"` / `"remark42"` / `"giscus"`, defaults to `"none"`). Fill in `comments.remark42` (`host`, `siteId`) for remark42, or `comments.giscus` (`repo`, `repoId`, `category`, `categoryId`, etc.) for Giscus. CSP automatically allows the configured origin. Comments only render on public posts and follow the light/dark theme.
-- **Google Analytics 4:** Enabled by `PUBLIC_GA_MEASUREMENT_ID` and loaded only in production builds on pages not marked `noindex`. GA4 may use cookies; configure consent controls according to your audience and applicable laws.
+- **Google Analytics 4:** Enabled by `PUBLIC_GA_MEASUREMENT_ID` and loaded only in production builds on pages not marked `noindex`. GA4 may use cookies; set `privacy.consent = true` to show a non-blocking banner with equal Decline / Accept buttons so `gtag.js` is never loaded before consent. Customize the privacy policy template at `/privacy/` (`src/pages/privacy.astro`) and optionally link it from the footer via `privacy.showFooterLink = true`.
 - **Google Search Console:** Verify with a DNS TXT record or an HTML meta tag. After verification, submit `https://your-domain/sitemap-index.xml`.
 - **Vercel Web Analytics / Speed Insights:** Available only on Vercel. The two options can be enabled independently. The template does not load their scripts unless enabled.
 

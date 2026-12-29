@@ -137,6 +137,14 @@ export interface RssConfig {
   readonly fullText?: boolean;
 }
 
+/** 隐私说明与 Cookie / 统计同意配置 */
+export interface PrivacyConfig {
+  /** 启用 GA4 时是否先征求访客同意再加载 gtag.js；默认 `false` */
+  readonly consent?: boolean;
+  /** 是否在页脚显示「隐私说明」链接（`/privacy/`）；默认 `false` */
+  readonly showFooterLink?: boolean;
+}
+
 export interface MangaPaperConfig {
   /** 站点身份与文案 */
   readonly site: SiteIdentityConfig;
@@ -168,6 +176,8 @@ export interface MangaPaperConfig {
   readonly comments?: CommentsConfig;
   /** 可选：RSS 订阅源配置 */
   readonly rss?: RssConfig;
+  /** 可选：隐私说明与 GA4 同意横幅配置 */
+  readonly privacy?: PrivacyConfig;
 }
 
 /** 与 Astro 的 `defineConfig` 同一个手势：只为类型提示与将来的配置校验留一个入口 */

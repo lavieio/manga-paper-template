@@ -1,0 +1,150 @@
+---
+import "../styles/prose.css";
+import Base from "../layouts/Base.astro";
+import {
+  comments,
+  isAnalyticsEnabled,
+  isVercelInsightsEnabled,
+  privacy,
+  ui,
+} from "../config";
+import { cspOrigin } from "../utils/deploy/deploy-policy";
+
+const remark42Origin =
+  comments.provider === "remark42" ? cspOrigin(comments.host) ?? comments.host : null;
+const showConsentControls = isAnalyticsEnabled && privacy.consent;
+---
+
+<Base title={ui.privacy.pageTitle} description={ui.privacy.pageDesc}>
+  <article class="prose privacy-page">
+    <h1>{ui.privacy.pageHeading}</h1>
+    <p>{ui.privacy.intro}</p>
+
+    <h2>{ui.privacy.fontsHeading}</h2>
+    <p>{ui.privacy.fontsBody}</p>
+
+    <h2>{ui.privacy.localHeading}</h2>
+    <ul>
+      <li>{ui.privacy.localTheme}</li>
+      <li>{ui.privacy.localSearchHistory}</li>
+      <li>{ui.privacy.localPrivateKey}</li>
+      {showConsentControls && <li>{ui.privacy.localConsent}</li>}
+    </ul>
+
+    <h2>{ui.privacy.analyticsHeading}</h2>
+    <ul>
+      <li>
+        {
+          isAnalyticsEnabled ? (
+            <>
+              {ui.privacy.analyticsGaOn}
+              {privacy.consent && ` ${ui.privacy.analyticsGaConsentNote}`}
+            </>
+          ) : (
+            ui.privacy.analyticsGaOff
+          )
+        }
+      </li>
+      {isVercelInsightsEnabled && <li>{ui.privacy.analyticsVercelOn}</li>}
+    </ul>
+
+    <h2>{ui.privacy.commentsHeading}</h2>
+    <p>
+      {
+        comments.provider === "remark42" && remark42Origin
+          ? ui.privacy.commentsRemark42(remark42Origin)
+          : comments.provider === "giscus"
+            ? ui.privacy.commentsGiscus
+            : ui.privacy.commentsNone
+      }
+    </p>
+
+    <h2>{ui.privacy.consentHeading}</h2>
+    {
+      showConsentControls ? (
+        <div
+          class="consent-panel"
+          data-consent-panel
+          data-status-granted={ui.privacy.consentGranted}
+          data-status-denied={ui.privacy.consentDenied}
+          data-status-unset={ui.privacy.consentUnset}
+          data-feedback-saved={ui.privacy.consentSavedNote}
+          data-feedback-reset={ui.privacy.consentResetNote}
+        >
+          <p class="consent-status-line">
+            <span>{ui.privacy.consentStatusLabel}</span>
+            <strong data-consent-status>{ui.privacy.consentUnset}</strong>
+          </p>
+          <div class="consent-panel-actions">
+            <button class="consent-panel-btn" type="button" data-consent-deny>
+              {ui.privacy.denyBtn}
+            </button>
+            <button class="consent-panel-btn" type="button" data-consent-grant>
+              {ui.privacy.acceptBtn}
+            </button>
+            <button class="consent-panel-btn" type="button" data-consent-reset>
+              {ui.privacy.consentResetBtn}
+            </button>
+          </div>
+          <p class="consent-feedback" data-consent-feedback aria-live="polite" />
+        </div>
+      ) : (
+        <p>{ui.privacy.consentDisabledNote}</p>
+      )
+    }
+
+    <h2>{ui.privacy.aboutHeading}</h2>
+    <p>
+      {ui.privacy.aboutBody} <a href="/about/">{ui.privacy.aboutLink}</a>
+    </p>
+  </article>
+</Base>
+
+<script>
+  import { initConsent } from "../scripts/consent";
+  initConsent();
+  document.addEventListener("astro:page-load", initConsent);
+</script>
+
+<style>
+  .privacy-page {
+    padding-top: 24px;
+  }
+  .consent-panel {
+    margin: 16px 0 24px;
+    padding: 16px 18px;
+    border: 3px solid var(--ink);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  .consent-status-line {
+    margin: 0 0 12px;
+    font-size: 14px;
+  }
+  .consent-panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .consent-panel-btn {
+    min-height: 36px;
+    padding: 6px 14px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--paper);
+    border: 2.5px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    cursor: pointer;
+  }
+  .consent-panel-btn:hover {
+    background: var(--card);
+  }
+  .consent-feedback {
+    margin: 10px 0 0;
+    min-height: 1.4em;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+</style>
