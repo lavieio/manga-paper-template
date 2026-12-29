@@ -121,6 +121,12 @@ export interface CommentsConfig {
   readonly giscus?: GiscusConfig;
 }
 
+/** RSS 订阅源配置 */
+export interface RssConfig {
+  /** 是否在 RSS 中输出文章正文 HTML（默认 `false`，保持仅输出摘要） */
+  readonly fullText?: boolean;
+}
+
 export interface MangaPaperConfig {
   /** 站点身份与文案 */
   readonly site: SiteIdentityConfig;
@@ -146,8 +152,10 @@ export interface MangaPaperConfig {
    * 不写在这里（见 `src/config.ts` 的 `homeSocials`）。
    */
   readonly socials: readonly Social[];
-  /** 可选：评论系统配置（`none` / `remark42` / `giscus`，单选） */
+  /** 可选：评论系统配置（`none` / `"remark42"` / `"giscus"`，单选） */
   readonly comments?: CommentsConfig;
+  /** 可选：RSS 订阅源配置 */
+  readonly rss?: RssConfig;
 }
 
 /** 与 Astro 的 `defineConfig` 同一个手势：只为类型提示与将来的配置校验留一个入口 */

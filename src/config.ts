@@ -20,6 +20,11 @@ export const site: ResolvedSiteConfig = resolveSiteConfig(userConfig.site);
 /** 内容组织：列表分页篇数与首页「最近更新」条数 */
 export const posts = { ...userConfig.posts } as const;
 
+/** RSS 订阅源配置：默认仅输出 frontmatter description 摘要 */
+export const rssConfig = {
+  fullText: userConfig.rss?.fullText ?? false,
+} as const;
+
 /** 文章分享按钮配置：默认启用全部原生渠道 */
 export const postShare: ResolvedPostShareConfig = resolvePostShareConfig(userConfig.posts.share);
 

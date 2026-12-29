@@ -149,6 +149,7 @@ export default defineConfig({
 | `posts.share` | Optional: post share button config (`enabled` and `channels`: `copy` / `x` / `weibo` / `native`) |
 | `posts.authorCard` | Optional: whether to show the author card below public posts; defaults to `true` |
 | `posts.externalLinksNewTab` | Optional: open external links in a new tab with `rel="noopener noreferrer"`; defaults to `true` |
+| `rss.fullText` | Optional: include full post HTML in RSS feeds (defaults to `false` summary-only); category/tag feeds are generated automatically |
 | `socials[]` | Homepage shortcuts and author-card links, displayed in array order; `primary: true` highlights the main link. Set it on at most one item. |
 | `comments` | Optional: comment provider config (`provider`: `"none"` / `"remark42"` / `"giscus"`). When omitted, remark42 is enabled automatically if its env vars are set |
 
