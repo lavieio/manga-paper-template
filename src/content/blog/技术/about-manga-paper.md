@@ -2,6 +2,8 @@
 title: MangaPaper：把博客写成一张漫画稿纸
 description: 一个为技术写作而设计的开源 Astro 博客模板。点阵纸底、墨色硬边、Maple Mono 等宽字体，以及私密文章、静态搜索与按需加载的字体子集。
 tags: [博客, 开源]
+series: MangaPaper指南
+seriesOrder: 1
 featured: true
 date: 2026-09-16
 updated: 2026-10-16
