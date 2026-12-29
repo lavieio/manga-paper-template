@@ -32,21 +32,13 @@ if (!existsSync(DIST)) {
   process.exit(1);
 }
 
-const rawRemark42 = process.env.PUBLIC_REMARK42_HOST;
-const rawRemark42SiteId = process.env.PUBLIC_REMARK42_SITE_ID;
 const comments = resolveCommentsConfig(userConfig.comments, {
-  remark42Host: rawRemark42,
-  remark42SiteId: rawRemark42SiteId,
   defaultLang: userConfig.site.lang,
 });
 
 const remark42Host = comments.provider === "remark42" ? comments.host : undefined;
 const remark42Origin = cspOrigin(remark42Host);
 const giscusEnabled = comments.provider === "giscus";
-
-if (rawRemark42?.trim() && !cspOrigin(rawRemark42)) {
-  console.warn(`[deploy] PUBLIC_REMARK42_HOST 不是合法的绝对 URL（"${rawRemark42}"），CSP 未放行它`);
-}
 
 const rawGa = process.env.PUBLIC_GA_MEASUREMENT_ID;
 const gaMeasurementId = parseGaMeasurementId(rawGa);

@@ -125,7 +125,14 @@ export default defineConfig({
     { label: "友链", url: "https://example.com", icon: "/icons/friend.svg" },
   ],
   // comments: {
-  //   provider: "giscus", // 可选："none" / "remark42" / "giscus"
+  //   provider: "remark42", // 可选："none" / "remark42" / "giscus"
+  //   remark42: {
+  //     host: "https://comments.example.com",
+  //     siteId: "manga-paper",
+  //   },
+  // },
+  // comments: {
+  //   provider: "giscus",
   //   giscus: {
   //     repo: "owner/repo",
   //     repoId: "R_kgDO...",
@@ -151,7 +158,7 @@ export default defineConfig({
 | `posts.externalLinksNewTab` | 可选：正文外链是否新窗口打开并附带 `rel="noopener noreferrer"`，默认 `true` |
 | `rss.fullText` | 可选：是否在 RSS 中输出全文 HTML（默认 `false` 仅输出摘要）；同时生成分类/标签独立订阅源 |
 | `socials[]` | 首页快捷入口与文末作者卡片的入口列表，数组顺序即显示顺序；`primary: true` 用于突出主入口，最多设置一个 |
-| `comments` | 可选：评论系统配置（`provider`: `"none"` / `"remark42"` / `"giscus"`）；缺省时若已配齐 remark42 环境变量则自动启用 remark42 |
+| `comments` | 可选：评论系统配置（`provider`: `"none"` / `"remark42"` / `"giscus"`，缺省 `"none"`），对应参数统一写在 `comments.remark42` 或 `comments.giscus` |
 
 `site.footer.copyright` 里的 `{year}` 会替换成站点时区下的当前年份；`site.footer.links` 适合放 ICP 备案、公安备案或其它页脚入口，内容为空时整行不渲染。
 
@@ -281,7 +288,6 @@ stats: true
 | `PRIVATE_PASSWORD` | 私密文章密码。默认值 `manga-paper` 仅适合本地预览，上线前必须替换。 |
 | `PUBLIC_UNLOCK_TTL_HOURS` | 浏览器记住私密文章解锁状态的时长，单位为小时，默认 `1`。 |
 | `SKIP_REMOTE_IMAGE_SIZE` | 可选。设为 `1` 可跳过构建期间的远程图片尺寸探测，适用于离线或无法访问图片源的环境。 |
-| `PUBLIC_REMARK42_HOST` / `PUBLIC_REMARK42_SITE_ID` | 可选。两项都配置后才会显示 remark42 评论区。 |
 | `PUBLIC_GA_MEASUREMENT_ID` | 可选。GA4 Measurement ID，例如 `G-XXXXXXXXXX`；未配置时不加载 GA4。 |
 | `PUBLIC_GSC_VERIFICATION` | 可选。Google Search Console 的 HTML meta 验证值；使用 DNS TXT 验证时不需要。 |
 | `PUBLIC_VERCEL_ANALYTICS` | 可选，仅 Vercel。设为 `1` 启用 Web Analytics；还需在 Vercel 项目面板启用该功能。 |
@@ -289,7 +295,7 @@ stats: true
 
 ### 可选集成
 
-- **remark42 / Giscus 评论**：通过 `manga-paper.config.ts` 的 `comments.provider` 单选一个（`"none"` / `"remark42"` / `"giscus"`）。缺省时若同时配置了 `PUBLIC_REMARK42_HOST` 和 `PUBLIC_REMARK42_SITE_ID`，会兼容自动启用 remark42；切换 Giscus 时填入 `comments.giscus` 公开参数（`repo` / `repoId` / `category` / `categoryId` 等），CSP 会自动放行 `https://giscus.app`。评论区只在公开文章中渲染，并自动跟随明暗主题。
+- **remark42 / Giscus 评论**：统一在 `manga-paper.config.ts` 的 `comments` 中配置（`provider` 单选 `"none"` / `"remark42"` / `"giscus"`，缺省为 `"none"`）。选择 `remark42` 时填入 `comments.remark42`（`host`、`siteId`）；选择 `giscus` 时填入 `comments.giscus`（`repo` / `repoId` / `category` / `categoryId` 等）。CSP 会自动放行对应域名。评论区只在公开文章中渲染，并自动跟随明暗主题。
 - **Google Analytics 4**：配置 `PUBLIC_GA_MEASUREMENT_ID` 后启用；只在生产构建且非 `noindex` 页面加载。GA4 可能使用 Cookie，请根据目标地区与适用法规配置访客同意机制。
 - **Google Search Console**：可以使用 DNS TXT（通常更方便）或 HTML meta 标记验证。验证后提交 `https://你的域名/sitemap-index.xml`。
 - **Vercel Web Analytics / Speed Insights**：仅适用于 Vercel 部署，两个开关可以独立启用。未启用时，模板不会主动加载对应统计脚本。

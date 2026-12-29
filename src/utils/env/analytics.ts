@@ -27,7 +27,7 @@ export const GA_COLLECT_ORIGINS = [
 
 /**
  * 把原始 env 值收敛成合法 GA4 ID：缺失、空白、格式不对都返回 `null`。
- * 未配置就整块不渲染（与 remark42 的「两项缺一即不渲染」同款，绝不留空壳）。
+ * 未配置就整块不渲染（与评论未启用时整块不渲染同款，绝不留空壳）。
  */
 export function parseGaMeasurementId(value: string | undefined): string | null {
   const trimmed = (value ?? "").trim();

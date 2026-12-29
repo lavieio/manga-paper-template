@@ -125,7 +125,14 @@ export default defineConfig({
     { label: "Friends", url: "https://example.com", icon: "/icons/friend.svg" },
   ],
   // comments: {
-  //   provider: "giscus", // Optional: "none" / "remark42" / "giscus"
+  //   provider: "remark42", // Optional: "none" / "remark42" / "giscus"
+  //   remark42: {
+  //     host: "https://comments.example.com",
+  //     siteId: "manga-paper",
+  //   },
+  // },
+  // comments: {
+  //   provider: "giscus",
   //   giscus: {
   //     repo: "owner/repo",
   //     repoId: "R_kgDO...",
@@ -151,7 +158,7 @@ export default defineConfig({
 | `posts.externalLinksNewTab` | Optional: open external links in a new tab with `rel="noopener noreferrer"`; defaults to `true` |
 | `rss.fullText` | Optional: include full post HTML in RSS feeds (defaults to `false` summary-only); category/tag feeds are generated automatically |
 | `socials[]` | Homepage shortcuts and author-card links, displayed in array order; `primary: true` highlights the main link. Set it on at most one item. |
-| `comments` | Optional: comment provider config (`provider`: `"none"` / `"remark42"` / `"giscus"`). When omitted, remark42 is enabled automatically if its env vars are set |
+| `comments` | Optional: comment provider config (`provider`: `"none"` / `"remark42"` / `"giscus"`, defaults to `"none"`). Configure `comments.remark42` or `comments.giscus` right in `manga-paper.config.ts` |
 
 The `{year}` placeholder in `site.footer.copyright` is replaced with the current year in the site time zone. `site.footer.links` is intended for ICP / public-security filings or other footer entries; the row is not rendered when the list is empty.
 
@@ -281,7 +288,6 @@ Private posts are excluded from public post listings, archives, tags, categories
 | `PRIVATE_PASSWORD` | Password for private posts. The default `manga-paper` is for local previews only and must be replaced before launch. |
 | `PUBLIC_UNLOCK_TTL_HOURS` | How long the browser remembers the unlocked state, in hours. Defaults to `1`. |
 | `SKIP_REMOTE_IMAGE_SIZE` | Optional. Set to `1` to skip remote image-dimension probing during the build, useful offline or when image hosts are unreachable. |
-| `PUBLIC_REMARK42_HOST` / `PUBLIC_REMARK42_SITE_ID` | Optional. The remark42 comment section appears only when both are set. |
 | `PUBLIC_GA_MEASUREMENT_ID` | Optional. GA4 Measurement ID, such as `G-XXXXXXXXXX`. GA4 is not loaded when unset. |
 | `PUBLIC_GSC_VERIFICATION` | Optional. Google Search Console HTML meta verification value; not needed when verifying with a DNS TXT record. |
 | `PUBLIC_VERCEL_ANALYTICS` | Optional, Vercel only. Set to `1` to enable Web Analytics; also enable it in the Vercel project dashboard. |
@@ -289,7 +295,7 @@ Private posts are excluded from public post listings, archives, tags, categories
 
 ### Optional integrations
 
-- **remark42 / Giscus comments:** Choose a single provider via `comments.provider` in `manga-paper.config.ts` (`"none"` / `"remark42"` / `"giscus"`). When omitted, remark42 is still enabled automatically if both `PUBLIC_REMARK42_HOST` and `PUBLIC_REMARK42_SITE_ID` are set. For Giscus, fill in the public fields under `comments.giscus` (`repo`, `repoId`, `category`, `categoryId`, etc.); CSP automatically allows `https://giscus.app`. Comments only render on public posts and follow the light/dark theme.
+- **remark42 / Giscus comments:** Configure comments in one place under `comments` in `manga-paper.config.ts` (`provider`: `"none"` / `"remark42"` / `"giscus"`, defaults to `"none"`). Fill in `comments.remark42` (`host`, `siteId`) for remark42, or `comments.giscus` (`repo`, `repoId`, `category`, `categoryId`, etc.) for Giscus. CSP automatically allows the configured origin. Comments only render on public posts and follow the light/dark theme.
 - **Google Analytics 4:** Enabled by `PUBLIC_GA_MEASUREMENT_ID` and loaded only in production builds on pages not marked `noindex`. GA4 may use cookies; configure consent controls according to your audience and applicable laws.
 - **Google Search Console:** Verify with a DNS TXT record or an HTML meta tag. After verification, submit `https://your-domain/sitemap-index.xml`.
 - **Vercel Web Analytics / Speed Insights:** Available only on Vercel. The two options can be enabled independently. The template does not load their scripts unless enabled.

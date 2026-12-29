@@ -7,7 +7,7 @@
  * - `vercel.ts`：Vercel 只认仓根的配置文件，但它支持 TypeScript——那份**在 Vercel 构建时执行**，
  *   直接读环境变量，所以仓库里不需要提交任何生成物。
  *
- * 响应头要跟着 env 走：配了 remark42（`PUBLIC_REMARK42_HOST`）就把那个域名加进 CSP 白名单；
+ * 响应头要跟着配置与 env 走：配置了评论（`manga-paper.config.ts` 的 `comments`）就把对应域名加进 CSP 白名单；
  * 配了 GA4（`PUBLIC_GA_MEASUREMENT_ID`）就放行 gtag.js 与采集端点——
  * 静态文件自己没办法知道这件事，所以 CF 侧必须生成而不是手写。
  * CSP 目前是 Report-Only（只上报不拦），观察期结束、白名单补齐后再去掉 -Report-Only 强制。
@@ -191,7 +191,7 @@ const HEADERS_DOC = [
   "# CSP 目前是 Report-Only：只往控制台发报告、不拦任何资源。部署后观察报告、补齐白名单，",
   "# 再去掉 -Report-Only 强制。script-src 留 'unsafe-inline' 是因为 Astro 会把小于 4KB 的",
   "# 客户端脚本内联进 HTML 且随内容变化，写死 hash 必然漂移；更严的做法是 Astro 内置 security.csp。",
-  "# 配了 remark42（PUBLIC_REMARK42_HOST）时，它的域名已自动写进 script-src / connect-src / frame-src；",
+  "# 启用 remark42（comments.provider = 'remark42'）时，它的域名已自动写进 script-src / connect-src / frame-src；",
   "# 启用 Giscus（comments.provider = 'giscus'）时，https://giscus.app 已自动写进 script-src / connect-src / frame-src；",
   "# 配了 GA4（PUBLIC_GA_MEASUREMENT_ID）时，gtag.js 域名进 script-src、采集端点进 connect-src。",
   "# Cloudflare 的 Web Analytics beacon（static.cloudflareinsights.com）始终在 script-src 白名单里：",

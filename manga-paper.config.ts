@@ -91,10 +91,16 @@ export default defineConfig({
   ],
 
   /**
-   * 可选：评论系统配置（单选一个 provider："none" / "remark42" / "giscus"）。
-   * - 留空时：若 `.env` 同时配置了 PUBLIC_REMARK42_HOST 与 PUBLIC_REMARK42_SITE_ID，会自动启用 remark42；
-   * - 切换 Giscus：取消下方注释并填入 https://giscus.app 生成的公开参数。
+   * 可选：评论系统配置（单选一个 provider："none" / "remark42" / "giscus"，缺省为 "none"）。
+   * 两种评论均只使用前端公开参数，统一配置在此处；CSP 白名单会在构建时自动放行对应域名。
    */
+  // comments: {
+  //   provider: "remark42",
+  //   remark42: {
+  //     host: "https://comments.example.com",
+  //     siteId: "manga-paper",
+  //   },
+  // },
   // comments: {
   //   provider: "giscus",
   //   giscus: {
