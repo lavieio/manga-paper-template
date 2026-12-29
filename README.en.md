@@ -156,6 +156,7 @@ export default defineConfig({
 | `posts.share` | Optional: post share button config (`enabled` and `channels`: `copy` / `x` / `weibo` / `native`) |
 | `posts.authorCard` | Optional: whether to show the author card below public posts; defaults to `true` |
 | `posts.externalLinksNewTab` | Optional: open external links in a new tab with `rel="noopener noreferrer"`; defaults to `true` |
+| `posts.codeLineNumbers` | Optional: show line numbers on code blocks by default; defaults to `false` (or pass `showLineNumbers` per block) |
 | `rss.fullText` | Optional: include full post HTML in RSS feeds (defaults to `false` summary-only); category/tag feeds are generated automatically |
 | `socials[]` | Homepage shortcuts and author-card links, displayed in array order; `primary: true` highlights the main link. Set it on at most one item. |
 | `comments` | Optional: comment provider config (`provider`: `"none"` / `"remark42"` / `"giscus"`, defaults to `"none"`). Configure `comments.remark42` or `comments.giscus` right in `manga-paper.config.ts` |
@@ -230,6 +231,19 @@ You normally do not need to update `date` or `updated` manually. Git hooks handl
 | `feat(blog): publish a post` | Adds `date` to a new post; updates `updated` on an existing post |
 | `fix(blog): correct a typo` | Does not refresh `updated`; `chore` commits behave the same way |
 | Commit message contains `[skip-updated]` | Skips the `updated` refresh |
+
+### Code block enhancements
+
+Fenced code blocks support titles, line highlighting, diff markers, and optional line numbers (removed diff lines are skipped when copying):
+
+````markdown
+```ts title="src/foo.ts" {2,4-5} showLineNumbers
+const a = 1;
+const b = 2; // [!code --]
+const b = 3; // [!code ++]
+console.log(a + b);
+```
+````
 
 ## 📄 Customize the About page
 

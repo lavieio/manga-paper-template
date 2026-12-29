@@ -18,9 +18,24 @@ interface HastNode {
   children?: HastNode[];
 }
 
+function hasClass(node: HastNode, target: string): boolean {
+  const cls = node.properties?.className;
+  if (Array.isArray(cls)) return cls.map(String).includes(target);
+  if (typeof cls === "string") return cls.split(/\s+/).includes(target);
+  return false;
+}
+
 function isCodeBlock(node: HastNode): boolean {
   if (node.tagName !== "pre") return false;
+  if (hasClass(node, "mermaid-source")) return false;
   return (node.children ?? []).some((child) => child.tagName === "code");
+}
+
+function readTitle(node: HastNode): string | null {
+  const raw = node.properties?.["data-title"];
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  return trimmed || null;
 }
 
 /** 每次新建一份节点，避免多个代码块共享同一个对象 */
@@ -38,18 +53,48 @@ function copyButton(): HastNode {
   };
 }
 
+function wrapCodeBlock(pre: HastNode): HastNode {
+  const title = readTitle(pre);
+  if (!title) {
+    return {
+      type: "element",
+      tagName: "div",
+      properties: { className: ["code-wrap"] },
+      children: [pre, copyButton()],
+    };
+  }
+  return {
+    type: "element",
+    tagName: "div",
+    properties: { className: ["code-wrap", "has-title"] },
+    children: [
+      {
+        type: "element",
+        tagName: "div",
+        properties: { className: ["code-head"] },
+        children: [
+          {
+            type: "element",
+            tagName: "span",
+            properties: { className: ["code-title"] },
+            children: [{ type: "text", value: title }],
+          },
+          copyButton(),
+        ],
+      },
+      pre,
+    ],
+  };
+}
+
 function wrap(node: HastNode): void {
+  if (hasClass(node, "mermaid-block")) return;
   const children = node.children;
   if (!children) return;
   for (let i = 0; i < children.length; i++) {
     const child = children[i];
     if (isCodeBlock(child)) {
-      children[i] = {
-        type: "element",
-        tagName: "div",
-        properties: { className: ["code-wrap"] },
-        children: [child, copyButton()],
-      };
+      children[i] = wrapCodeBlock(child);
       continue;
     }
     wrap(child);

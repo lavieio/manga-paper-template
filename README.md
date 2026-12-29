@@ -156,6 +156,7 @@ export default defineConfig({
 | `posts.share` | 可选：文章分享按钮配置（`enabled` 与 `channels`：`copy` / `x` / `weibo` / `native`） |
 | `posts.authorCard` | 可选：是否在公开文章末尾显示作者卡片，默认 `true` |
 | `posts.externalLinksNewTab` | 可选：正文外链是否新窗口打开并附带 `rel="noopener noreferrer"`，默认 `true` |
+| `posts.codeLineNumbers` | 可选：代码块默认是否显示行号，默认 `false`（也可在单块 info string 加 `showLineNumbers`） |
 | `rss.fullText` | 可选：是否在 RSS 中输出全文 HTML（默认 `false` 仅输出摘要）；同时生成分类/标签独立订阅源 |
 | `socials[]` | 首页快捷入口与文末作者卡片的入口列表，数组顺序即显示顺序；`primary: true` 用于突出主入口，最多设置一个 |
 | `comments` | 可选：评论系统配置（`provider`: `"none"` / `"remark42"` / `"giscus"`，缺省 `"none"`），对应参数统一写在 `comments.remark42` 或 `comments.giscus` |
@@ -230,6 +231,19 @@ cover: /images/cover.png # 可选：封面图片
 | `feat(blog): 发布新文章` | 新文章自动写入 `date`；已有文章更新 `updated` |
 | `fix(blog): 修正文章错字` | 不刷新 `updated`；`chore` 提交同样如此 |
 | 提交信息包含 `[skip-updated]` | 跳过 `updated` 刷新 |
+
+### 代码块增强
+
+围栏代码块支持文件名标题、行高亮、diff 标记与可选行号（复制 diff 代码块时会自动跳过删除行）：
+
+````markdown
+```ts title="src/foo.ts" {2,4-5} showLineNumbers
+const a = 1;
+const b = 2; // [!code --]
+const b = 3; // [!code ++]
+console.log(a + b);
+```
+````
 
 ## 📄 自定义关于页
 

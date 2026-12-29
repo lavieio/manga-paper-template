@@ -15,10 +15,17 @@ const FAIL_TEXT = "复制失败";
 const DONE_MS = 1600;
 const FAIL_MS = 2600;
 
-/** 正文里的代码块（含私密文章解密后的） */
+/** 正文里的代码块（含私密文章解密后的；diff 块跳过被删除的行） */
 function codeText(btn: HTMLButtonElement): string | null {
   const pre = btn.closest(".code-wrap")?.querySelector("pre");
-  return pre ? pre.textContent.replace(/\s+$/, "") : null;
+  if (!pre) return null;
+  if (pre.querySelector(".line.diff.remove")) {
+    const kept = Array.from(pre.querySelectorAll(".line:not(.diff.remove)")).map(
+      (line) => line.textContent ?? "",
+    );
+    return kept.join("\n").replace(/\s+$/, "");
+  }
+  return pre.textContent.replace(/\s+$/, "");
 }
 
 function feedback(btn: HTMLButtonElement, result: CopyResult): void {

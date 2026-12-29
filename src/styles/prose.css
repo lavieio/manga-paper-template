@@ -233,9 +233,98 @@
   border-color: var(--red-ink);
   color: var(--red-ink);
 }
+/* ── 代码块增强：标题栏 / 行高亮 / diff / 行号 ── */
+.code-wrap.has-title {
+  border: 3px solid var(--ink);
+  box-shadow: var(--shadow);
+  background: var(--card);
+}
+.code-wrap.has-title pre {
+  border: none;
+  box-shadow: none;
+}
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px;
+  border-bottom: 3px solid var(--ink);
+  background: var(--paper);
+}
+.code-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 12px/1.4 var(--font-mono);
+  color: var(--ink);
+}
+.code-wrap.has-title .code-copy {
+  position: static;
+  flex-shrink: 0;
+  opacity: 1;
+}
+.prose .astro-code code {
+  display: inline-block;
+  min-width: 100%;
+}
+.prose .astro-code .line {
+  display: inline-block;
+  width: 100%;
+  padding: 0 6px;
+  margin: 0 -6px;
+}
+.prose .astro-code .line.highlighted {
+  background: color-mix(in srgb, var(--yellow) 24%, transparent);
+}
+.prose .astro-code .line.diff.add {
+  background: color-mix(in srgb, var(--green) 26%, transparent);
+}
+.prose .astro-code .line.diff.remove {
+  background: color-mix(in srgb, var(--red) 18%, transparent);
+  opacity: 0.82;
+}
+.prose .astro-code .line.diff.add::before {
+  content: "+ ";
+  color: var(--ink-soft);
+  user-select: none;
+}
+.prose .astro-code .line.diff.remove::before {
+  content: "- ";
+  color: var(--red-ink);
+  user-select: none;
+}
+.prose .astro-code[data-line-numbers="true"] code {
+  counter-reset: code-line;
+}
+.prose .astro-code[data-line-numbers="true"] .line::before {
+  counter-increment: code-line;
+  content: counter(code-line);
+  display: inline-block;
+  width: 2.2em;
+  margin-right: 1em;
+  text-align: right;
+  color: var(--ink-soft);
+  opacity: 0.72;
+  user-select: none;
+}
+.prose .astro-code[data-line-numbers="true"] .line.diff.add::before {
+  content: "+";
+  color: var(--ink);
+}
+.prose .astro-code[data-line-numbers="true"] .line.diff.remove::before {
+  content: "-";
+  color: var(--red-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .code-copy {
+    transition: none;
+  }
+}
 /* 有真指针的设备：hover / 键盘聚焦才出现，别挡着读代码；触屏设备常显 */
 @media (hover: hover) {
-  .code-copy {
+  .code-wrap:not(.has-title) .code-copy {
     opacity: 0;
   }
   .code-wrap:hover .code-copy,
