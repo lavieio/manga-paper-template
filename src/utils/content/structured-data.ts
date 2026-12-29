@@ -30,6 +30,14 @@ export interface JsonLdPost {
   readonly updated?: Date;
   readonly section?: string;
   readonly keywords: readonly string[];
+  readonly image?: string;
+  readonly wordCount?: number;
+  readonly minutes?: number;
+}
+
+export interface BreadcrumbItem {
+  readonly name: string;
+  readonly url: string;
 }
 
 /** 节点通用形状：字段随 @type 变化，这里只约束必须带 @type */
@@ -95,6 +103,27 @@ export function blogPostingJsonLd(post: JsonLdPost, site: JsonLdSite): JsonLdNod
     // 可选字段给 undefined：JSON.stringify 会整个丢掉该键，不用手工拼对象
     articleSection: post.section,
     keywords: post.keywords.length > 0 ? post.keywords.join(", ") : undefined,
+    image: post.image,
+    wordCount: post.wordCount,
+    timeRequired: post.minutes ? `PT${post.minutes}M` : undefined,
+    isPartOf: {
+      "@type": "Blog",
+      name: site.name,
+      url: site.url,
+    },
+  };
+}
+
+export function breadcrumbJsonLd(items: readonly BreadcrumbItem[]): JsonLdNode {
+  return {
+    "@context": SCHEMA_CONTEXT,
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: item.url,
+    })),
   };
 }
 
