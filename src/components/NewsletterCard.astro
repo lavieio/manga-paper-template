@@ -1,0 +1,125 @@
+---
+/**
+ * Newsletter 邮件订阅卡片（可选：buttondown / custom）。
+ *
+ * 采用纯原生 HTML <form method="post" target="_blank" rel="noopener noreferrer">，
+ * 零第三方 JS SDK，附带内联隐私去向说明。
+ */
+import { engagement, ui } from "../config";
+
+const { provider, action, actionOrigin, emailField } = engagement.newsletter;
+const enabled = provider !== "none" && action !== null && actionOrigin !== null;
+const host = actionOrigin ? new URL(actionOrigin).host : "";
+const inputId = "newsletter-email-input";
+---
+
+{
+  enabled && (
+    <section class="newsletter-card" aria-labelledby="newsletter-heading">
+      <div class="newsletter-head">
+        <span class="sticker yellow">{ui.engagement.newsletterTag}</span>
+        <h2 id="newsletter-heading" class="newsletter-title">{ui.engagement.newsletterTitle}</h2>
+      </div>
+      <p class="newsletter-desc">{ui.engagement.newsletterDesc}</p>
+      <form
+        class="newsletter-form"
+        action={action}
+        method="post"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <label class="sr-only" for={inputId}>{ui.engagement.newsletterEmailLabel}</label>
+        <input
+          id={inputId}
+          class="newsletter-input"
+          type="email"
+          name={emailField}
+          placeholder={ui.engagement.newsletterPlaceholder}
+          autocomplete="email"
+          required
+        />
+        <button class="newsletter-submit" type="submit">{ui.engagement.newsletterSubmit}</button>
+      </form>
+      <p class="newsletter-note">{ui.engagement.newsletterPrivacy(host)}</p>
+    </section>
+  )
+}
+
+<style>
+  .newsletter-card {
+    margin-top: 28px;
+    padding: 18px 20px;
+    border: 3px solid var(--ink);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  .newsletter-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .newsletter-title {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .newsletter-desc {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+  }
+  .newsletter-form {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .newsletter-input {
+    flex: 1 1 220px;
+    min-width: 0;
+    min-height: 38px;
+    padding: 7px 12px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 2.5px solid var(--ink);
+  }
+  .newsletter-submit {
+    min-height: 38px;
+    padding: 7px 16px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--on-light-fill);
+    background: var(--yellow);
+    border: 2.5px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    cursor: pointer;
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.12s ease;
+  }
+  .newsletter-submit:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .newsletter-note {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  @media (max-width: 640px) {
+    .newsletter-card {
+      padding: 14px 16px;
+    }
+    .newsletter-submit {
+      width: 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .newsletter-submit {
+      transition: none;
+    }
+  }
+</style>

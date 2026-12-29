@@ -7,6 +7,8 @@ import TableOfContents from "../../components/TableOfContents.astro";
 import BackToTop from "../../components/BackToTop.astro";
 import ReadingProgress from "../../components/ReadingProgress.astro";
 import MathStyles from "../../components/MathStyles.astro";
+import PostViews from "../../components/PostViews.astro";
+import NewsletterCard from "../../components/NewsletterCard.astro";
 import Comments from "../../components/Comments.astro";
 import PrivateUnlock from "../../components/PrivateUnlock.astro";
 import PostFooterCard from "../../components/PostFooterCard.astro";
@@ -73,32 +75,16 @@ const shareImage = postShareImage(
 );
 
 const canonicalUrl = new URL(postUrl(post), Astro.site).href;
-
-interface NavLinkItem {
-  readonly href: string;
-  readonly label: string;
-  readonly title: string;
-}
-
+interface NavLinkItem { readonly href: string; readonly label: string; readonly title: string; }
 const useSeriesNav = Boolean(seriesContext && seriesContext.total > 1);
 const navPrev: NavLinkItem | null = useSeriesNav && seriesContext
-  ? seriesContext.prev
-    ? { href: postUrl(seriesContext.prev), label: ui.post.seriesPrev, title: seriesContext.prev.data.title }
-    : null
-  : prev
-    ? { href: postUrl(prev), label: ui.post.prevPost, title: prev.data.title }
-    : null;
+  ? seriesContext.prev ? { href: postUrl(seriesContext.prev), label: ui.post.seriesPrev, title: seriesContext.prev.data.title } : null
+  : prev ? { href: postUrl(prev), label: ui.post.prevPost, title: prev.data.title } : null;
 const navNext: NavLinkItem | null = useSeriesNav && seriesContext
   ? seriesContext.next
     ? { href: postUrl(seriesContext.next), label: ui.post.seriesNext, title: seriesContext.next.data.title }
-    : {
-        href: seriesUrl(seriesContext.name),
-        label: ui.post.seriesAllLabel,
-        title: ui.post.seriesAllTitle(seriesContext.name, seriesContext.total),
-      }
-  : next
-    ? { href: postUrl(next), label: ui.post.nextPost, title: next.data.title }
-    : null;
+    : { href: seriesUrl(seriesContext.name), label: ui.post.seriesAllLabel, title: ui.post.seriesAllTitle(seriesContext.name, seriesContext.total) }
+  : next ? { href: postUrl(next), label: ui.post.nextPost, title: next.data.title } : null;
 
 const jsonLdSite = siteFacts(site, Astro.site);
 const isPublicPost = !privatePayload && !post.data.draft;
@@ -196,6 +182,7 @@ const jsonLd = isPublicPost
             <span>{ui.post.published} <b>{formatDate(post.data.date)}</b></span>
             {post.data.updated && <span>{ui.post.updated} <b>{formatDate(post.data.updated)}</b></span>}
             <span><b>{ui.post.readTime(minutes)}</b></span>
+            {isPublicPost && <PostViews />}
           </div>
         </div>
 
@@ -212,6 +199,7 @@ const jsonLd = isPublicPost
 
         <PostFooterCard
           showAuthor={showAuthorCard}
+          likeSlug={isPublicPost ? getPostSlug(post) : undefined}
           share={{
             enabled: postShare.enabled,
             url: canonicalUrl,
@@ -244,6 +232,7 @@ const jsonLd = isPublicPost
           }
         </nav>
 
+        {isPublicPost && <NewsletterCard />}
         <Comments />
 
         {/* TOC 悬浮于容器右缘外侧（≥1400px 才显示），不占正文栏位 */}

@@ -144,6 +144,14 @@ export default defineConfig({
   //   consent: false,        // Set true to load GA4 only after explicit visitor opt-in
   //   showFooterLink: false, // Set true to show the /privacy/ link in the footer
   // },
+  // engagement: {
+  //   views: { provider: "vercount" }, // "none" / "vercount" / "busuanzi"
+  //   likes: { provider: "local" },    // "none" / "local" (browser localStorage only)
+  //   newsletter: {
+  //     provider: "buttondown",        // "none" / "buttondown" / "custom"
+  //     buttondown: { username: "your-handle" },
+  //   },
+  // },
 });
 ```
 
@@ -165,6 +173,7 @@ export default defineConfig({
 | `socials[]` | Homepage shortcuts and author-card links, displayed in array order; `primary: true` highlights the main link. Set it on at most one item. |
 | `comments` | Optional: comment provider config (`provider`: `"none"` / `"remark42"` / `"giscus"`, defaults to `"none"`). Configure `comments.remark42` or `comments.giscus` right in `manga-paper.config.ts` |
 | `privacy` | Optional: privacy & consent banner config (`consent`: require opt-in before loading GA4; `showFooterLink`: show `/privacy/` in the footer; both default to `false`) |
+| `engagement` | Optional: engagement widgets (`views`: `"none"` / `"vercount"` / `"busuanzi"`; `likes`: `"none"` / `"local"`; `newsletter`: `"none"` / `"buttondown"` / `"custom"`), all disabled by default |
 
 The `{year}` placeholder in `site.footer.copyright` is replaced with the current year in the site time zone. `site.footer.links` is intended for ICP / public-security filings or other footer entries; the row is not rendered when the list is empty.
 
@@ -337,6 +346,7 @@ Private posts are excluded from public post listings, archives, tags, categories
 - **Google Analytics 4:** Enabled by `PUBLIC_GA_MEASUREMENT_ID` and loaded only in production builds on pages not marked `noindex`. GA4 may use cookies; set `privacy.consent = true` to show a non-blocking banner with equal Decline / Accept buttons so `gtag.js` is never loaded before consent. Customize the privacy policy template at `/privacy/` (`src/pages/privacy.astro`) and optionally link it from the footer via `privacy.showFooterLink = true`.
 - **Google Search Console:** Verify with a DNS TXT record or an HTML meta tag. After verification, submit `https://your-domain/sitemap-index.xml`.
 - **Vercel Web Analytics / Speed Insights:** Available only on Vercel. The two options can be enabled independently. The template does not load their scripts unless enabled.
+- **Optional engagement widgets (`engagement`):** View counter (`vercount` / `busuanzi`), local likes (`localStorage`, no backend), and Newsletter signup (`buttondown` / `custom` native HTML form with zero JS SDK) all default to `"none"` (zero third-party requests). When enabled, CSP automatically allowlists the required origins (`script-src` / `connect-src` / `form-action`) and `/privacy/` lists active integrations.
 
 ## 🌐 Deployment
 

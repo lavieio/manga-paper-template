@@ -13,6 +13,7 @@ import { parseGaMeasurementId } from "./utils/env/analytics";
 import { isEnabledFlag } from "./utils/env/env-flag";
 import { resolveSiteConfig, type ResolvedSiteConfig } from "./utils/site/identity";
 import { resolvePrivacyConfig, type ResolvedPrivacyConfig } from "./utils/site/privacy";
+import { resolveEngagementConfig, type ResolvedEngagementConfig } from "./utils/content/engagement";
 import { getMessages, resolveUiLocale, type UiLocale, type UiMessages } from "./utils/i18n/messages";
 import { RSS_SOCIAL, resolveSocials } from "./utils/social/links";
 
@@ -33,6 +34,9 @@ export const rssConfig = {
 
 /** 隐私说明与 GA4 同意横幅配置 */
 export const privacy: ResolvedPrivacyConfig = resolvePrivacyConfig(userConfig.privacy);
+
+/** 可选互动组件配置（访问量 / 点赞 / Newsletter），默认全部关闭 */
+export const engagement: ResolvedEngagementConfig = resolveEngagementConfig(userConfig.engagement);
 
 /** 文章分享按钮配置：默认启用全部原生渠道 */
 export const postShare: ResolvedPostShareConfig = resolvePostShareConfig(userConfig.posts.share);

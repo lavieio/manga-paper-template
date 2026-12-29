@@ -144,6 +144,14 @@ export default defineConfig({
   //   consent: false,        // 设为 true 后，GA4 仅在访客主动同意后才加载
   //   showFooterLink: false, // 设为 true 后，在页脚显示 /privacy/ 入口
   // },
+  // engagement: {
+  //   views: { provider: "vercount" }, // "none" / "vercount" / "busuanzi"
+  //   likes: { provider: "local" },    // "none" / "local"（仅存浏览器 localStorage）
+  //   newsletter: {
+  //     provider: "buttondown",        // "none" / "buttondown" / "custom"
+  //     buttondown: { username: "your-handle" },
+  //   },
+  // },
 });
 ```
 
@@ -165,6 +173,7 @@ export default defineConfig({
 | `socials[]` | 首页快捷入口与文末作者卡片的入口列表，数组顺序即显示顺序；`primary: true` 用于突出主入口，最多设置一个 |
 | `comments` | 可选：评论系统配置（`provider`: `"none"` / `"remark42"` / `"giscus"`，缺省 `"none"`），对应参数统一写在 `comments.remark42` 或 `comments.giscus` |
 | `privacy` | 可选：隐私与同意横幅配置（`consent`: 启用 GA4 时先征求同意再加载；`showFooterLink`: 在页脚显示 `/privacy/` 链接，均默认 `false`） |
+| `engagement` | 可选：互动组件配置（`views`: `"none"` / `"vercount"` / `"busuanzi"`；`likes`: `"none"` / `"local"`；`newsletter`: `"none"` / `"buttondown"` / `"custom"`），默认全部关闭 |
 
 `site.footer.copyright` 里的 `{year}` 会替换成站点时区下的当前年份；`site.footer.links` 适合放 ICP 备案、公安备案或其它页脚入口，内容为空时整行不渲染。
 
@@ -337,6 +346,7 @@ stats: true
 - **Google Analytics 4**：配置 `PUBLIC_GA_MEASUREMENT_ID` 后启用；只在生产构建且非 `noindex` 页面加载。GA4 可能使用 Cookie，开启 `privacy.consent = true` 后会在底部显示等价的「拒绝 / 接受」同意横幅，未同意前不会初始化 `dataLayer` 或请求 `gtag.js`；隐私说明页模板位于 `/privacy/`（`src/pages/privacy.astro`），可通过 `privacy.showFooterLink = true` 挂载到页脚。
 - **Google Search Console**：可以使用 DNS TXT（通常更方便）或 HTML meta 标记验证。验证后提交 `https://你的域名/sitemap-index.xml`。
 - **Vercel Web Analytics / Speed Insights**：仅适用于 Vercel 部署，两个开关可以独立启用。未启用时，模板不会主动加载对应统计脚本。
+- **可选互动组件（`engagement`）**：访问量（`vercount` / `busuanzi`）、本地点赞（`localStorage`，无后端）与 Newsletter 订阅（`buttondown` / `custom` 原生 HTML 表单，零 JS SDK）默认全部为 `"none"`，零第三方请求。启用后 CSP 会自动放行对应域名（`script-src` / `connect-src` / `form-action`），且 `/privacy/` 隐私页会自动列出启用项与数据去向。
 
 ## 🌐 部署
 
