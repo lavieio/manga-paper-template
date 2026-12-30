@@ -9,14 +9,13 @@ import {
 } from "../utils/image/remote-image-size.ts";
 
 /**
- * 构建期给正文 <img> 补齐尺寸与加载属性：
+ * 构建期给正文 <img> 补齐尺寸与加载优先级：
  * - **尺寸**：站内图（src 以 / 开头）直接读 public/ 下的文件；外链图在构建期抓图头
- *   （见 utils/image/remote-image-size.ts，失败则降级成下面的汇总告警）。两处都是为了消掉
- *   布局抖动，并让灯箱拿到构建期尺寸（没有 data-pswp-* 就只能等运行时 naturalWidth）。
- * - **加载**：首图 eager，其余 lazy + 全文 decoding="async"。长文一次拉全部图片是白流量，
- *   何况它们大多压在首屏下面（十张图的文章就是这么拉的）。
- * - 作者在 markdown 里显式写过的属性一律不覆盖：想给某张图 fetchpriority="high"、或让首图也 lazy，
- *   直接写 HTML 即可。
+ *   （见 utils/image/remote-image-size.ts，失败则降级成下面的汇总告警）。
+ * - **加载优先级**：首图 eager + `fetchpriority="high"`（仅 eager 时生效），其余 lazy + decoding="async"。
+ * - **Astro 原生资源**：已在 `file.data.astro.localImagePaths` 中的相对路径（`src/assets/`）
+ *   交给 Astro 原生优化管线，不再触发未解析告警。
+ * - 作者在 markdown 里显式写过的属性一律不覆盖。
  */
 export interface HastNode {
   type: string;
@@ -30,6 +29,14 @@ export interface ImageSizeOptions {
   probeRemote?: (url: string) => Promise<Size | null>;
   /** 尺寸缓存文件（默认 .astro/remote-image-sizes.json）；测试用临时文件，别污染本地缓存 */
   cacheFile?: string;
+}
+
+interface VFileLike {
+  readonly data?: {
+    readonly astro?: {
+      readonly localImagePaths?: readonly string[];
+    };
+  };
 }
 
 const PUBLIC_DIR = "public";
@@ -68,11 +75,14 @@ function applySize(node: HastNode, size: Size): void {
   props["data-pswp-height"] ??= size.height;
 }
 
-/** 首图不 lazy：它可能就是 LCP；其余懒加载（显式写过的 loading 不动） */
+/** 首图 eager + fetchpriority="high"（绝不与 lazy 混用）；其余懒加载 */
 function applyLoading(node: HastNode, first: boolean): void {
   const props = node.properties!;
   props.loading ??= first ? "eager" : "lazy";
   props.decoding ??= "async";
+  if (first && props.loading === "eager") {
+    props.fetchpriority ??= "high";
+  }
 }
 
 function hasSize(node: HastNode): boolean {
@@ -93,14 +103,11 @@ function warnUnresolved(srcs: string[], skipped: boolean): void {
     `[image-size] ${srcs.length} 张图片拿不到构建期尺寸：${examples}${rest}\n` +
       "      后果：没有 width/height（可能布局抖动），灯箱要先等它加载完才能打开。\n" +
       hint +
-      "\n      想彻底拿到构建期尺寸，可以把图片放进 public/ 用站内路径引用。",
+      "\n      本地图片建议放进 src/assets/ 走 Astro 原生优化，或放进 public/ 用站内路径引用。",
   );
 }
 
-/**
- * 收集器：遍历一次树，站内图当场补尺寸，外链图记下来等抓取结果。
- */
-function createCollector(): {
+function createCollector(astroLocalPaths: ReadonlySet<string>): {
   visit(node: HastNode): void;
   remote: Array<{ node: HastNode; src: string }>;
   unresolved: string[];
@@ -120,25 +127,26 @@ function createCollector(): {
       const src = node.properties.src;
       if (typeof src !== "string") return;
 
+      if (astroLocalPaths.has(decodeURI(src))) return;
+
       const local = localImageSize(src);
       if (local) {
         applySize(node, local);
         return;
       }
       if (isRemoteHttpUrl(src)) {
-        // 作者自己给了尺寸就不必抓（白花一次网络往返）
         if (!hasSize(node)) remote.push({ node, src });
         return;
       }
-      // 既不是站内图也不是外链（相对路径、data: 之类）：拿不到尺寸
       if (!hasSize(node)) unresolved.push(src);
     },
   };
 }
 
 export default function rehypeImageSize(options: ImageSizeOptions = {}) {
-  return async (tree: HastNode): Promise<void> => {
-    const collector = createCollector();
+  return async (tree: HastNode, file?: VFileLike): Promise<void> => {
+    const astroLocalPaths = new Set(file?.data?.astro?.localImagePaths ?? []);
+    const collector = createCollector(astroLocalPaths);
     walk(tree, collector.visit);
 
     const skipped = Boolean(process.env[SKIP_ENV]);

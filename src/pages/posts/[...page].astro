@@ -1,7 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import ArticleList from "../../components/ArticleList.astro";
-import { posts as postsConfig } from "../../config";
+import { posts as postsConfig, ui } from "../../config";
 import { getPublishedPosts } from "../../utils/content/posts";
 import type { GetStaticPathsOptions } from "astro";
 
@@ -16,8 +16,8 @@ const { page } = Astro.props;
 ---
 
 <Base
-  title={page.currentPage === 1 ? "全部文章" : `全部文章 · 第 ${page.currentPage} 页`}
-  description={`共 ${page.total} 篇文章（每页 ${PAGE_SIZE} 篇），这是第 ${page.currentPage} / ${page.lastPage} 页。`}
+  title={ui.list.allPostsPagedTitle(page.currentPage)}
+  description={ui.list.allPostsDesc(page.total, PAGE_SIZE, page.currentPage, page.lastPage)}
 >
-  <ArticleList heading="全部文章" count={page.total} page={page} base="/posts/" showPageNote />
+  <ArticleList heading={ui.list.allPosts} count={page.total} page={page} base="/posts/" showPageNote />
 </Base>

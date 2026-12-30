@@ -5,7 +5,7 @@
  */
 import Base from "../../../layouts/Base.astro";
 import ArticleList from "../../../components/ArticleList.astro";
-import { posts as postsConfig } from "../../../config";
+import { posts as postsConfig, ui } from "../../../config";
 import { getPublishedPosts, seriesUrl } from "../../../utils/content/posts";
 import { summarizeSeries } from "../../../utils/content/series";
 import type { GetStaticPathsOptions } from "astro";
@@ -28,8 +28,8 @@ const { name, page } = Astro.props;
 ---
 
 <Base
-  title={`系列 · ${name}${page.currentPage === 1 ? "" : ` · 第 ${page.currentPage} 页`}`}
-  description={`系列「${name}」下的 ${page.total} 篇文章，按阅读顺序排列。`}
+  title={ui.list.seriesTitle(name, page.currentPage)}
+  description={ui.list.seriesDesc(name, page.total)}
 >
   <ArticleList
     heading={name}
@@ -37,7 +37,7 @@ const { name, page } = Astro.props;
     page={page}
     base={seriesUrl(name)}
     backHref="/series/"
-    backLabel="← 全部系列"
+    backLabel={ui.list.backSeries}
     showPageNote
   />
 </Base>

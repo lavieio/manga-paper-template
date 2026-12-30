@@ -8,18 +8,18 @@
  */
 import "../styles/prose.css";
 import { getEntry, render } from "astro:content";
-import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { createContentContainer } from "../utils/content/container";
 import Base from "../layouts/Base.astro";
-import { site } from "../config";
+import { site, ui } from "../config";
 import { getPublishedPosts, siteStats } from "../utils/content/posts";
 import { CUSTOM_SCOPE_CLASS, scopeCustomStyles } from "../utils/content/about";
 
 const entry = await getEntry("pages", "about");
-if (!entry) throw new Error("[about] 缺少 src/content/pages/about.md");
+if (!entry) throw new Error("[about] 缺少 src/content/pages/about.md（或 about.mdx）");
 
 const { Content } = await render(entry);
 // 拿渲染后的 HTML 字符串，才能把用户写的 <style> 包进 @scope
-const container = await AstroContainer.create();
+const container = await createContentContainer();
 const body = scopeCustomStyles(await container.renderToString(Content));
 
 const { title, description, prose, stats: showStats } = entry.data;
@@ -37,10 +37,10 @@ const stats = showStats ? siteStats(await getPublishedPosts()) : null;
   {
     stats && (
       /* role="group"：aria-label 挂在无 role 的 div 上会被 axe 判 aria-prohibited-attr */
-      <div class="stats" role="group" aria-label="站点统计">
-        <div class="stat"><b>{stats.posts}</b>篇文章</div>
-        <div class="stat"><b>{stats.categories}</b>个分类</div>
-        <div class="stat"><b>{stats.tags}</b>枚标签</div>
+      <div class="stats" role="group" aria-label={ui.common.statsAria}>
+        <div class="stat"><b>{stats.posts}</b>{ui.common.statPosts}</div>
+        <div class="stat"><b>{stats.categories}</b>{ui.common.statCategories}</div>
+        <div class="stat"><b>{stats.tags}</b>{ui.common.statTags}</div>
       </div>
     )
   }

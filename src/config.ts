@@ -12,10 +12,17 @@ import { resolvePostShareConfig, type ResolvedPostShareConfig } from "./utils/co
 import { parseGaMeasurementId } from "./utils/env/analytics";
 import { isEnabledFlag } from "./utils/env/env-flag";
 import { resolveSiteConfig, type ResolvedSiteConfig } from "./utils/site/identity";
+import { resolvePrivacyConfig, type ResolvedPrivacyConfig } from "./utils/site/privacy";
+import { resolveEngagementConfig, type ResolvedEngagementConfig } from "./utils/content/engagement";
+import { getMessages, resolveUiLocale, type UiLocale, type UiMessages } from "./utils/i18n/messages";
 import { RSS_SOCIAL, resolveSocials } from "./utils/social/links";
 
 /** 站点身份与文案：换站只改 manga-paper.config.ts 的 site；默认值与校验在 resolveSiteConfig */
 export const site: ResolvedSiteConfig = resolveSiteConfig(userConfig.site);
+
+/** UI 界面语言与字典（随 site.lang 自动切换 zh / en） */
+export const uiLocale: UiLocale = resolveUiLocale(site.lang);
+export const ui: UiMessages = getMessages(site.lang);
 
 /** 内容组织：列表分页篇数与首页「最近更新」条数 */
 export const posts = { ...userConfig.posts } as const;
@@ -24,6 +31,12 @@ export const posts = { ...userConfig.posts } as const;
 export const rssConfig = {
   fullText: userConfig.rss?.fullText ?? false,
 } as const;
+
+/** 隐私说明与 GA4 同意横幅配置 */
+export const privacy: ResolvedPrivacyConfig = resolvePrivacyConfig(userConfig.privacy);
+
+/** 可选互动组件配置（访问量 / 点赞 / Newsletter），默认全部关闭 */
+export const engagement: ResolvedEngagementConfig = resolveEngagementConfig(userConfig.engagement);
 
 /** 文章分享按钮配置：默认启用全部原生渠道 */
 export const postShare: ResolvedPostShareConfig = resolvePostShareConfig(userConfig.posts.share);

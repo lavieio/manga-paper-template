@@ -1,4 +1,5 @@
 ---
+import { ui } from "../config";
 import Base from "../layouts/Base.astro";
 import { getPublishedPosts, getCategory, postUrl } from "../utils/content/posts";
 import { formatMonthDay, getYear } from "../utils/content/format";
@@ -15,14 +16,14 @@ const years = [...byYear.keys()].sort((a, b) => b - a);
 ---
 
 <Base
-  title="归档"
-  description={`共 ${posts.length} 篇文章的时间线（跨 ${years.length} 个年份），按发布时间倒序。`}
+  title={ui.archive.title}
+  description={ui.archive.description(posts.length, years.length)}
 >
-  <h1>文章归档</h1>
+  <h1>{ui.archive.heading}</h1>
 
   <div class="summary">
-    <span>记录从这里开始</span>
-    <span>共 <strong>{posts.length}</strong> 篇文章</span>
+    <span>{ui.archive.startNote}</span>
+    <span><strong>{ui.archive.totalNote(posts.length)}</strong></span>
   </div>
 
   <section class="timeline">
@@ -37,8 +38,8 @@ const years = [...byYear.keys()].sort((a, b) => b - a);
                 <a href={postUrl(post)}>{post.data.title}</a>
               </h2>
               <span class="mins">
-                {post.data.draft && <b class="draft">草稿</b>}
-                {getCategory(post)} · {estimateReadTime(post.body ?? "")} 分钟
+                {post.data.draft && <b class="draft">{ui.common.draftBadge}</b>}
+                {getCategory(post)} · {ui.home.readMinutes(estimateReadTime(post.body ?? ""))}
               </span>
             </div>
           ))}

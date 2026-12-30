@@ -5,7 +5,7 @@
  * 社交入口采用无框轻量图文链接，与下方分享按钮拉开层级。
  */
 import SocialIcon from "./SocialIcon.astro";
-import { authorSocials, site } from "../config";
+import { authorSocials, site, ui } from "../config";
 
 interface Props {
   /** 嵌入 PostFooterCard 时去掉外层卡片边框与阴影 */
@@ -15,7 +15,7 @@ interface Props {
 const { embedded = false } = Astro.props;
 ---
 
-<aside class:list={["author-card", { embedded }]} aria-label="关于作者">
+<aside class:list={["author-card", { embedded }]} aria-label={ui.post.authorAria}>
   {
     site.avatar ? (
       <img
@@ -35,7 +35,7 @@ const { embedded = false } = Astro.props;
   <div class="author-body">
     <div class="author-head">
       <strong class="author-name">{site.author}</strong>
-      <a class="author-about" href="/about/">关于 →</a>
+      <a class="author-about" href="/about/">{ui.post.authorAbout}</a>
     </div>
     <p class="author-bio">{site.bio}</p>
     {

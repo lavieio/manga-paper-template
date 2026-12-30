@@ -6,6 +6,7 @@
  * - 密码错误：封条框抖动；密钥缓存走 localStorage TTL（private-key.ts）
  */
 import "../styles/private.css";
+import { ui } from "../config";
 import type { EncryptedPayload } from "../utils/crypto/private-crypto";
 
 interface Props {
@@ -17,7 +18,7 @@ const payloadJson = JSON.stringify(Astro.props.payload);
 
 <div class="redact-wrap" data-lock data-pagefind-ignore>
   <div class="redact-head">
-    <span class="seal-stamp">机 密</span>
+    <span class="seal-stamp">{ui.privatePage.sealStamp}</span>
     <div class="redact-title">
       <div class="bar long" style="--tilt:-0.4deg"></div>
       <div class="bar short" style="--tilt:0.6deg"></div>
@@ -32,10 +33,10 @@ const payloadJson = JSON.stringify(Astro.props.payload);
   </div>
 
   <div class="seal-box" data-seal-box>
-    <p>这是一篇私密文章。输入访问密码开封——解密在你的浏览器本地完成，密码不会上传。</p>
+    <p>{ui.privatePage.articlePrompt}</p>
     <div class="row">
-      <input type="password" placeholder="输入密码…" aria-label="访问密码" data-lock-input />
-      <button class="gate-btn" type="button" data-lock-submit>开封 →</button>
+      <input type="password" placeholder={ui.privatePage.passwordPlaceholder} aria-label={ui.privatePage.passwordAria} data-lock-input />
+      <button class="gate-btn" type="button" data-lock-submit>{ui.privatePage.openBtn}</button>
     </div>
     <p class="hint" data-lock-hint></p>
   </div>
@@ -100,6 +101,9 @@ const payloadJson = JSON.stringify(Astro.props.payload);
         .querySelectorAll<HTMLElement>("[data-toc-shell], .toc-fab, .toc-popover")
         .forEach((el) => el.classList.add("unlocked"));
       buildToc(article);
+      document.dispatchEvent(
+        new CustomEvent("mangapaper:private-unlocked", { detail: { article } }),
+      );
     };
 
     const busy = (on: boolean) => {

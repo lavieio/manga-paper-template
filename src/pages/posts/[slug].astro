@@ -1,15 +1,19 @@
 ---
 import "../../styles/prose.css";
 import { render } from "astro:content";
-import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { createContentContainer } from "../../utils/content/container";
 import Base from "../../layouts/Base.astro";
 import TableOfContents from "../../components/TableOfContents.astro";
 import BackToTop from "../../components/BackToTop.astro";
+import ReadingProgress from "../../components/ReadingProgress.astro";
+import MathStyles from "../../components/MathStyles.astro";
+import PostViews from "../../components/PostViews.astro";
+import NewsletterCard from "../../components/NewsletterCard.astro";
 import Comments from "../../components/Comments.astro";
 import PrivateUnlock from "../../components/PrivateUnlock.astro";
 import PostFooterCard from "../../components/PostFooterCard.astro";
 import SeriesNav from "../../components/SeriesNav.astro";
-import { site, categoryColors, postShare, showAuthorCard } from "../../config";
+import { site, ui, categoryColors, postShare, showAuthorCard } from "../../config";
 import { encryptText, getPrivatePassword, type EncryptedPayload } from "../../utils/crypto/private-crypto";
 import {
   getPublishedPosts,
@@ -23,6 +27,7 @@ import {
 import { getSeriesContext } from "../../utils/content/series";
 import { categoryColor } from "../../utils/content/category";
 import { countWords, estimateReadTime } from "../../utils/content/readtime";
+import { hasMathSyntax } from "../../utils/content/math";
 import { formatDate } from "../../utils/content/format";
 import { blogPostingJsonLd, breadcrumbJsonLd, siteFacts } from "../../utils/content/structured-data";
 import { postShareImage } from "../../utils/og/share";
@@ -52,11 +57,12 @@ const { Content, headings } = await render(post);
 const category = getCategory(post);
 const categoryStickerColor = categoryColor(category, categoryColors);
 const minutes = estimateReadTime(post.body ?? "");
+const needsMathStyles = hasMathSyntax(post.body ?? "");
 
 // 私密文章：构建期加密正文——同一条渲染管线，只存密文
 let privatePayload: EncryptedPayload | null = null;
 if (post.data.private) {
-  const container = await AstroContainer.create();
+  const container = await createContentContainer();
   const html = await container.renderToString(Content);
   privatePayload = await encryptText(html, getPrivatePassword(post.id));
 }
@@ -65,36 +71,20 @@ if (post.data.private) {
 // 分享图：私密文章的标题不能进图，postShareImage() 会回落站点默认卡片
 const shareImage = postShareImage(
   { slug: getPostSlug(post), title: post.data.title, cover: post.data.cover, isPrivate: !!privatePayload },
-  { siteUrl: Astro.site, siteName: site.name },
+  { siteUrl: Astro.site, siteName: site.name, lang: site.lang },
 );
 
 const canonicalUrl = new URL(postUrl(post), Astro.site).href;
-
-interface NavLinkItem {
-  readonly href: string;
-  readonly label: string;
-  readonly title: string;
-}
-
+interface NavLinkItem { readonly href: string; readonly label: string; readonly title: string; }
 const useSeriesNav = Boolean(seriesContext && seriesContext.total > 1);
 const navPrev: NavLinkItem | null = useSeriesNav && seriesContext
-  ? seriesContext.prev
-    ? { href: postUrl(seriesContext.prev), label: "← 系列上一篇", title: seriesContext.prev.data.title }
-    : null
-  : prev
-    ? { href: postUrl(prev), label: "← 上一篇", title: prev.data.title }
-    : null;
+  ? seriesContext.prev ? { href: postUrl(seriesContext.prev), label: ui.post.seriesPrev, title: seriesContext.prev.data.title } : null
+  : prev ? { href: postUrl(prev), label: ui.post.prevPost, title: prev.data.title } : null;
 const navNext: NavLinkItem | null = useSeriesNav && seriesContext
   ? seriesContext.next
-    ? { href: postUrl(seriesContext.next), label: "系列下一篇 →", title: seriesContext.next.data.title }
-    : {
-        href: seriesUrl(seriesContext.name),
-        label: "系列目录 →",
-        title: `查看「${seriesContext.name}」全部 ${seriesContext.total} 篇`,
-      }
-  : next
-    ? { href: postUrl(next), label: "下一篇 →", title: next.data.title }
-    : null;
+    ? { href: postUrl(seriesContext.next), label: ui.post.seriesNext, title: seriesContext.next.data.title }
+    : { href: seriesUrl(seriesContext.name), label: ui.post.seriesAllLabel, title: ui.post.seriesAllTitle(seriesContext.name, seriesContext.total) }
+  : next ? { href: postUrl(next), label: ui.post.nextPost, title: next.data.title } : null;
 
 const jsonLdSite = siteFacts(site, Astro.site);
 const isPublicPost = !privatePayload && !post.data.draft;
@@ -135,8 +125,8 @@ const jsonLd = isPublicPost
 ---
 
 <Base
-  title={privatePayload ? "私密文章" : post.data.title}
-  description={privatePayload ? "这篇内容已加密" : post.data.description}
+  title={privatePayload ? ui.post.privateTitle : post.data.title}
+  description={privatePayload ? ui.post.privateDesc : post.data.description}
   noindex={!!privatePayload || post.data.draft}
   unlockCheck={!!privatePayload}
   searchable={isPublicPost}
@@ -145,10 +135,12 @@ const jsonLd = isPublicPost
   shareType="article"
   articleMeta={articleMeta}
 >
+  {needsMathStyles && <MathStyles />}
+  <ReadingProgress />
   {import.meta.env.DEV && post.data.draft && (
     <div class="draft-banner">
-      <b>草稿预览</b>
-      <span>这篇内容只在开发环境可见，生产构建不会包含。</span>
+      <b>{ui.post.draftBannerTitle}</b>
+      <span>{ui.post.draftBannerBody}</span>
     </div>
   )}
   {
@@ -156,7 +148,7 @@ const jsonLd = isPublicPost
       <>
         {/* 正文是密文、标题按设计不进明文（verify 有「私密文章零明文」断言），
             所以这里的 h1 只能是通用标签——不能写 post.data.title */}
-        <h1 class="sr-only">私密文章</h1>
+        <h1 class="sr-only">{ui.post.privateTitle}</h1>
         <article class="prose" data-private-article data-pagefind-ignore hidden />
         <PrivateUnlock payload={privatePayload} />
         <TableOfContents headings={[]} defer />
@@ -166,14 +158,14 @@ const jsonLd = isPublicPost
       <>
         <div class="post-head">
           <div class="stickers">
-            {post.data.draft && <span class="sticker red">草稿</span>}
+            {post.data.draft && <span class="sticker red">{ui.common.draftBadge}</span>}
             <a class={`sticker ${categoryStickerColor}`} href={categoryUrl(category)}>
               {category}
             </a>
             {
               seriesContext && (
                 <a class="sticker pink" href={seriesUrl(seriesContext.name)}>
-                  系列 · {seriesContext.name}
+                  {ui.common.seriesPrefix(seriesContext.name)}
                 </a>
               )
             }
@@ -187,9 +179,10 @@ const jsonLd = isPublicPost
           </div>
           <h1 class="post-title">{post.data.title}</h1>
           <div class="post-meta">
-            <span>发布 <b>{formatDate(post.data.date)}</b></span>
-            {post.data.updated && <span>更新 <b>{formatDate(post.data.updated)}</b></span>}
-            <span>约 <b>{minutes} 分钟</b></span>
+            <span>{ui.post.published} <b>{formatDate(post.data.date)}</b></span>
+            {post.data.updated && <span>{ui.post.updated} <b>{formatDate(post.data.updated)}</b></span>}
+            <span><b>{ui.post.readTime(minutes)}</b></span>
+            {isPublicPost && <PostViews />}
           </div>
         </div>
 
@@ -206,6 +199,7 @@ const jsonLd = isPublicPost
 
         <PostFooterCard
           showAuthor={showAuthorCard}
+          likeSlug={isPublicPost ? getPostSlug(post) : undefined}
           share={{
             enabled: postShare.enabled,
             url: canonicalUrl,
@@ -238,6 +232,7 @@ const jsonLd = isPublicPost
           }
         </nav>
 
+        {isPublicPost && <NewsletterCard />}
         <Comments />
 
         {/* TOC 悬浮于容器右缘外侧（≥1400px 才显示），不占正文栏位 */}
@@ -281,8 +276,12 @@ const jsonLd = isPublicPost
   import { initCodeCopy } from "../../scripts/code-copy";
   import { initPostShare } from "../../scripts/share";
   import { initHeadingAnchors } from "../../scripts/heading-anchors";
+  import { initMermaid } from "../../scripts/mermaid";
+  import { initReadingProgress } from "../../scripts/reading-progress";
   initLightbox();
   initCodeCopy();
   initPostShare();
   initHeadingAnchors();
+  initMermaid();
+  initReadingProgress();
 </script>

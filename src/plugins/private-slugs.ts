@@ -16,12 +16,14 @@ export interface HiddenPost {
   isDraft: boolean;
 }
 
+const POST_EXT = /\.(?:md|mdx)$/i;
+
 function walkMarkdown(dir: string): string[] {
   const out: string[] = [];
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) out.push(...walkMarkdown(full));
-    else if (entry.endsWith(".md")) out.push(full);
+    else if (POST_EXT.test(entry)) out.push(full);
   }
   return out;
 }
@@ -43,7 +45,7 @@ function field(frontmatter: string, name: string): string {
 function slugOf(file: string, frontmatter: string): string {
   const custom = field(frontmatter, "slug");
   if (custom) return custom;
-  return file.split(/[\\/]/).pop()!.replace(/\.md$/, "");
+  return file.split(/[\\/]/).pop()!.replace(POST_EXT, "");
 }
 
 function listField(frontmatter: string, name: string): string[] {

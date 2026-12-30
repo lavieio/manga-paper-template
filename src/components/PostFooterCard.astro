@@ -4,11 +4,14 @@
  * 避免文末多个粗黑边大框连排造成的视觉压迫。
  */
 import AuthorCard from "./AuthorCard.astro";
+import PostLikes from "./PostLikes.astro";
 import PostShare from "./PostShare.astro";
+import { engagement } from "../config";
 import type { ShareChannel } from "../types/config";
 
 interface Props {
   showAuthor: boolean;
+  likeSlug?: string;
   share: {
     readonly enabled: boolean;
     readonly url: string;
@@ -18,8 +21,9 @@ interface Props {
   };
 }
 
-const { showAuthor, share } = Astro.props;
-const visible = showAuthor || share.enabled;
+const { showAuthor, likeSlug, share } = Astro.props;
+const showLikes = Boolean(likeSlug && engagement.likes.provider === "local");
+const visible = showAuthor || share.enabled || showLikes;
 ---
 
 {
@@ -36,6 +40,7 @@ const visible = showAuthor || share.enabled;
           channels={share.channels}
         />
       )}
+      {showLikes && likeSlug && <PostLikes slug={likeSlug} />}
     </div>
   )
 }

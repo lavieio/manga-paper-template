@@ -137,6 +137,50 @@ export interface RssConfig {
   readonly fullText?: boolean;
 }
 
+/** 隐私说明与 Cookie / 统计同意配置 */
+export interface PrivacyConfig {
+  /** 启用 GA4 时是否先征求访客同意再加载 gtag.js；默认 `false` */
+  readonly consent?: boolean;
+  /** 是否在页脚显示「隐私说明」链接（`/privacy/`）；默认 `false` */
+  readonly showFooterLink?: boolean;
+}
+
+/** 单篇阅读量统计提供方（全部默认关闭） */
+export type ViewsProvider = "none" | "vercount" | "busuanzi";
+
+/** 文章点赞提供方（默认关闭；`local` 仅保存于访客浏览器 localStorage） */
+export type LikesProvider = "none" | "local";
+
+/** Newsletter 订阅表单提供方（纯原生 HTML 表单，零 JS SDK） */
+export type NewsletterProvider = "none" | "buttondown" | "custom";
+
+/** Newsletter 订阅配置 */
+export interface NewsletterConfig {
+  readonly provider?: NewsletterProvider;
+  /** provider 为 `"buttondown"` 时必填 */
+  readonly buttondown?: {
+    readonly username: string;
+  };
+  /** provider 为 `"custom"` 时必填 */
+  readonly custom?: {
+    /** 表单提交地址，必须为合法的 `https://` URL */
+    readonly action: string;
+    /** 邮箱字段 name 属性；默认 `"email"` */
+    readonly emailField?: string;
+  };
+}
+
+/** 可选互动组件配置（访问量 / 点赞 / Newsletter），默认全部为 `"none"` */
+export interface EngagementConfig {
+  readonly views?: {
+    readonly provider?: ViewsProvider;
+  };
+  readonly likes?: {
+    readonly provider?: LikesProvider;
+  };
+  readonly newsletter?: NewsletterConfig;
+}
+
 export interface MangaPaperConfig {
   /** 站点身份与文案 */
   readonly site: SiteIdentityConfig;
@@ -154,6 +198,8 @@ export interface MangaPaperConfig {
     readonly authorCard?: boolean;
     /** 可选：正文外链是否新窗口打开并附加 rel="noopener noreferrer"；默认 true */
     readonly externalLinksNewTab?: boolean;
+    /** 可选：代码块默认是否显示行号（单块也可用 `showLineNumbers` 开关）；默认 false */
+    readonly codeLineNumbers?: boolean;
   };
   /**
    * 站点主人的入口列表，顺序即展示顺序。
@@ -166,6 +212,10 @@ export interface MangaPaperConfig {
   readonly comments?: CommentsConfig;
   /** 可选：RSS 订阅源配置 */
   readonly rss?: RssConfig;
+  /** 可选：隐私说明与 GA4 同意横幅配置 */
+  readonly privacy?: PrivacyConfig;
+  /** 可选：互动组件配置（访问量 / 点赞 / Newsletter），默认全部关闭 */
+  readonly engagement?: EngagementConfig;
 }
 
 /** 与 Astro 的 `defineConfig` 同一个手势：只为类型提示与将来的配置校验留一个入口 */

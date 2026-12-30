@@ -13,6 +13,8 @@
  * CSP 目前是 Report-Only（只上报不拦），观察期结束、白名单补齐后再去掉 -Report-Only 强制。
  */
 import { GA_COLLECT_ORIGINS, GA_SCRIPT_ORIGIN, parseGaMeasurementId } from "../env/analytics.ts";
+import { BUSUANZI_ORIGIN, VERCOUNT_ORIGIN } from "../content/engagement.ts";
+import type { ViewsProvider } from "../../types/config.ts";
 import type { RedirectRule } from "../content/aliases.ts";
 
 export interface VercelRedirectRule {
@@ -85,6 +87,8 @@ export interface DeployPolicyEnv {
   readonly remark42Host?: string;
   readonly giscusEnabled?: boolean;
   readonly gaMeasurementId?: string;
+  readonly viewsProvider?: ViewsProvider;
+  readonly newsletterActionOrigin?: string | null;
 }
 
 export function buildHeaderRules(env: DeployPolicyEnv): HeaderRule[] {
@@ -107,6 +111,8 @@ export function buildHeaderRules(env: DeployPolicyEnv): HeaderRule[] {
             remark42Origin: cspOrigin(env.remark42Host),
             giscusEnabled: Boolean(env.giscusEnabled),
             gaEnabled,
+            viewsProvider: env.viewsProvider ?? "none",
+            newsletterOrigin: cspOrigin(env.newsletterActionOrigin ?? undefined),
           }),
         },
       ],
@@ -154,28 +160,44 @@ interface CspOrigins {
   readonly remark42Origin: string | null;
   readonly giscusEnabled: boolean;
   readonly gaEnabled: boolean;
+  readonly viewsProvider: ViewsProvider;
+  readonly newsletterOrigin: string | null;
 }
 
-function buildCsp({ remark42Origin, giscusEnabled, gaEnabled }: CspOrigins): string {
+function buildCsp({
+  remark42Origin,
+  giscusEnabled,
+  gaEnabled,
+  viewsProvider,
+  newsletterOrigin,
+}: CspOrigins): string {
   const remark42 = remark42Origin ? ` ${remark42Origin}` : "";
   const giscus = giscusEnabled ? ` ${GISCUS_ORIGIN}` : "";
   const gaScript = gaEnabled ? ` ${GA_SCRIPT_ORIGIN}` : "";
   const gaCollect = gaEnabled ? ` ${GA_COLLECT_ORIGINS.join(" ")}` : "";
+  const viewsScript =
+    viewsProvider === "vercount"
+      ? ` ${VERCOUNT_ORIGIN}`
+      : viewsProvider === "busuanzi"
+        ? ` ${BUSUANZI_ORIGIN}`
+        : "";
+  const viewsConnect = viewsProvider === "vercount" ? ` ${VERCOUNT_ORIGIN}` : "";
+  const formActionExtra = newsletterOrigin ? ` ${newsletterOrigin}` : "";
   const frameOrigins = [
     ...(remark42Origin ? [remark42Origin] : []),
     ...(giscusEnabled ? [GISCUS_ORIGIN] : []),
   ];
   const directives = [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' ${CLOUDFLARE_INSIGHTS_ORIGIN}${gaScript}${remark42}${giscus}`,
+    `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' ${CLOUDFLARE_INSIGHTS_ORIGIN}${gaScript}${viewsScript}${remark42}${giscus}`,
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
     "img-src 'self' data: https:",
-    `connect-src 'self'${gaCollect}${remark42}${giscus}`,
+    `connect-src 'self'${gaCollect}${viewsConnect}${remark42}${giscus}`,
     "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self'",
+    `form-action 'self'${formActionExtra}`,
     "frame-ancestors 'none'",
   ];
   if (frameOrigins.length > 0) directives.push(`frame-src 'self' ${frameOrigins.join(" ")}`);

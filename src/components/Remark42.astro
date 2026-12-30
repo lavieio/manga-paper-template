@@ -8,12 +8,13 @@
 interface Props {
   host: string;
   siteId: string;
+  locale?: string;
 }
 
-const { host, siteId } = Astro.props;
+const { host, siteId, locale = "zh" } = Astro.props;
 ---
 
-<div id="remark42" data-comments-host data-host={host} data-site-id={siteId} />
+<div id="remark42" data-comments-host data-host={host} data-site-id={siteId} data-locale={locale} />
 
 <script>
   const LOAD_MARGIN = "200px";
@@ -21,6 +22,7 @@ const { host, siteId } = Astro.props;
   const hostEl = document.querySelector<HTMLElement>("[data-comments-host]");
   const host = hostEl?.dataset.host;
   const siteId = hostEl?.dataset.siteId;
+  const locale = hostEl?.dataset.locale || "zh";
 
   if (hostEl && host && siteId) {
     let loaded = false;
@@ -37,7 +39,7 @@ const { host, siteId } = Astro.props;
         url: window.location.origin + window.location.pathname,
         components: ["embed"],
         theme: currentTheme(),
-        locale: "zh",
+        locale,
       };
       (window as unknown as { remark_config?: typeof config }).remark_config = config;
 

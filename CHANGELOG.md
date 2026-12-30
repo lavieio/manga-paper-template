@@ -7,6 +7,65 @@
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-30
+
+本次版本主要围绕 **富文本写作能力、阅读体验、中英文界面切换、隐私合规与可选互动组件** 进行扩展，全面支持 MDX、数学公式、Mermaid 图表、代码块增强与提示块，同时保持纯静态与默认零第三方请求的轻量特性。
+
+### 新增
+
+- **代码块增强**
+  - 支持文件名标题（`title="src/foo.ts"`）、指定行高亮（`{2,4-6}`）、diff 标记（`// [!code ++]` / `// [!code --]`）与可选行号（单块 `showLineNumbers` 或全局 `posts.codeLineNumbers`）。
+  - 复制 diff 代码块时自动跳过删除行，并兼容私密文章解密后的渲染样式。
+
+- **提示块（Admonition）**
+  - 支持 GitHub 风格引用提示块（`NOTE` / `TIP` / `IMPORTANT` / `WARNING` / `CAUTION` / `DANGER`），支持自定义标题与嵌套 Markdown，提供明暗双主题稿纸样式。
+
+- **MDX 文章支持**
+  - 集成 `@astrojs/mdx`，支持在 `.mdx` 文章中导入与渲染 Astro 组件。
+  - 完整兼容私密文章加密（`AstroContainer`）、Pagefind 搜索、字体子集生成与全文 RSS。
+
+- **数学公式与 Mermaid 图表**
+  - 集成 `remark-math` 与 `rehype-katex`，支持行内 `$...$` 与块级 `$$...$$` 公式；仅在包含公式的文章页按需加载 KaTeX 样式，非公式页零额外负担。
+  - 支持 ```` ```mermaid ```` 图表客户端懒加载渲染（`securityLevel: "strict"`），自动同步明暗主题、支持私密文章解密后重绘，无 JS 或异常时保留源码。
+
+- **文章顶部阅读进度条**
+  - 新增 `ReadingProgress.astro`，采用原生 CSS Scroll-Driven Animation（带 `requestAnimationFrame` 回退）实时指示阅读进度，并在 `prefers-reduced-motion` 下平滑降级。
+
+- **中英文界面切换（UI i18n）**
+  - 抽取 `src/utils/i18n/` 中英文界面字典，随 `site.lang`（`en` / `en-*` 切换英文，其余默认中文）自动切换全站 UI 文案、Remark42 评论语言与 OG 卡片标签；文章内容与 URL 保持不变。
+
+- **GA4 Cookie 同意横幅与隐私说明页**
+  - 新增 `privacy` 配置（`consent` / `showFooterLink`，均默认 `false`）。
+  - 开启 `privacy.consent` 后在页面底部显示非阻塞同意横幅，提供等价的「拒绝 / 接受」按钮；未同意前不初始化 `dataLayer`、不请求 `gtag.js`。
+  - 新增 `/privacy/` 可定制隐私说明页（`src/pages/privacy.astro`），自动列出当前站点启用的字体、本地存储、统计、评论与互动服务，并提供在线修改/重置同意偏好的控件。
+
+- **可选互动组件（访问量 / 点赞 / Newsletter）**
+  - 新增 `engagement` 配置，三项能力默认均为 `"none"`，默认构建零第三方请求：
+    - **单篇访问量**（`PostViews.astro`）：支持 `vercount` / `busuanzi` 懒加载，仅在返回合法数字后展示，接口不可用时自动隐藏。
+    - **文章点赞**（`PostLikes.astro`）：支持 `local` 模式（仅存浏览器 `localStorage`，无后端依赖）。
+    - **Newsletter 订阅**（`NewsletterCard.astro`）：支持 `buttondown` / `custom` 纯原生 HTML 表单（新窗口提交，零第三方 JS SDK，内联展示数据去向）。
+  - 构建期自动将已启用的访问量域名与订阅表单域名同步写入 `dist/_headers` 与 `vercel.ts` 的 CSP 白名单，并同步体现在 `/privacy/` 隐私说明页中。
+
+### 调整
+
+- **图片优化与 LCP 优先级**
+  - `rehype-image-size` 兼容 Astro 原生 `src/assets/` 本地图片优化管线，跳过已由 Astro 处理的本地图片，避免重复尺寸探测告警。
+  - 正文首张 `eager` 加载图片自动附加 `fetchpriority="high"` 以优化首屏 LCP；`public/` 与远程图片继续保留构建期宽高注入与灯箱元数据。
+
+### 工程
+
+- **统一内容容器与插件管线**
+  - 抽取 `src/utils/content/container.ts` 统一注册 MDX 服务端渲染器，供私密文章、关于页与全文 RSS 复用。
+  - 新增 `shiki-code-enhancements`、`rehype-admonitions`、`rehype-mermaid` 插件与 `i18n` / `privacy` / `engagement` 纯逻辑模块。
+- **同步项目文档**
+  - 更新中英文 README 与 `manga-paper.config.ts` 注释，补充代码块、提示块、MDX、数学公式、Mermaid、图片优化、UI 语言、隐私同意与互动组件说明。
+
+### 升级注意
+
+- **零破坏性变更，新增能力均默认关闭或向后兼容**：`posts.codeLineNumbers`、`privacy.consent`、`privacy.showFooterLink` 与 `engagement.*` 均默认关闭，未修改配置时产物行为与第三方请求数保持不变。
+- **新增依赖**：引入了 `@astrojs/mdx`、`remark-math`、`rehype-katex`、`katex` 与 `mermaid`；升级后需执行 `npm install` 更新依赖。
+- **隐私页自定义**：`/privacy/` 页面会默认随站点构建生成（页脚入口默认隐藏），可通过 `privacy.showFooterLink: true` 公开挂载，或直接按需编辑 `src/pages/privacy.astro` 调整文案。
+
 ## [2.2.0] - 2026-12-29
 
 本次版本主要围绕 **系列专栏、阅读交互与分享、多评论引擎、SEO 与重定向、RSS 及搜索体验** 进行全面增强，并统一评论配置入口与文末布局，进一步完善博客内容组织与部署体验。
@@ -476,7 +535,8 @@
 - 构建产物断言 `npm run verify`：私密零泄漏、索引页数、关键产物。
 - RSS / sitemap（私密与草稿自动排除）、双平台部署（Vercel / Cloudflare Pages）。
 
-[Unreleased]: https://github.com/lavieio/manga-paper-template/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/lavieio/manga-paper-template/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/lavieio/manga-paper-template/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/lavieio/manga-paper-template/compare/v2.1.1...v2.2.0
 [2.1.1]: https://github.com/lavieio/manga-paper-template/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/lavieio/manga-paper-template/compare/v2.0.0...v2.1.0

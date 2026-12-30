@@ -5,6 +5,7 @@
  *   （defer 模式下壳默认隐藏，解锁后加 .unlocked 显示）
  * - 高亮逻辑在 src/scripts/toc.ts（与客户端构建共用）
  */
+import { ui } from "../config";
 
 export interface TocHeading {
   depth: number;
@@ -27,7 +28,7 @@ const items = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
     <>
       <aside class:list={["post-toc", { deferred: defer }]} data-toc-shell>
         <div class="toc-box">
-          <div class="toc-cap">目录 / CONTENTS</div>
+          <div class="toc-cap">{ui.post.tocHeading}</div>
           <ul class="toc-list" data-toc>
             {items.map((h) => (
               <li>
@@ -46,10 +47,10 @@ const items = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
         aria-expanded="false"
         aria-controls="toc-popover"
       >
-        目录
+        {ui.post.tocFab}
       </button>
       <div class="toc-popover toc-box" id="toc-popover">
-        <div class="toc-cap">目录 / CONTENTS</div>
+        <div class="toc-cap">{ui.post.tocHeading}</div>
         <ul class="toc-list" data-toc-popover>
           {items.map((h) => (
             <li>

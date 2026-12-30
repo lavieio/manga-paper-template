@@ -20,7 +20,7 @@ MangaPaper 是一个漫画稿纸风格的开源博客模板。点阵纸背景、
 - **自托管字体**：使用 Maple Mono NF CN；构建时按站点内容生成字体子集，无需依赖第三方字体 CDN。
 - **完整的内容组织**：精选文章、分类索引、标签、系列 / 专栏、发现页、归档时间轴、草稿（开发环境可预览）与分页（每页默认 8 篇）。
 - **发现页与分类 / 系列索引**：`/explore/` 汇总分类、标签与系列入口，`/categories/` 按分类浏览全部文章，`/series/` 按系列浏览连载；文章列表只做全量分页，分类、标签与系列从发现页进入，主导航保持五个入口。
-- **阅读体验优化**：文章目录与滚动高亮、标题锚点复制、外链新窗口处理、代码一键复制、原生文章分享按钮（复制链接 / X / 微博 / 系统分享）、文末作者卡片、PhotoSwipe 图片灯箱，以及构建期图片尺寸处理以减少布局偏移。
+- **阅读体验优化**：文章目录与滚动高亮、阅读进度条（原生滚动驱动动画）、标题锚点复制、外链新窗口处理、代码一键复制、原生文章分享按钮（复制链接 / X / 微博 / 系统分享）、文末作者卡片、PhotoSwipe 图片灯箱，以及构建期图片尺寸处理以减少布局偏移。
 - **静态全文搜索**：集成 Pagefind，构建时生成索引，支持中文检索、`/` 或 `Ctrl/⌘ + K` 快捷唤起、URL 参数同步、分类筛选与最近搜索历史。
 - **SEO 与分享**：生成 sitemap、RSS、robots.txt，并为公开文章生成 1200 × 630 OG 分享图；生产构建中草稿与私密文章不会进入公开索引或生成分享图，草稿在 `npm run dev` 下仍可预览。
 - **私密文章**：构建时使用 AES-256-GCM 加密，静态站点只发布密文；访客在 `/private` 页面输入密码后，由浏览器解密内容。
@@ -140,6 +140,18 @@ export default defineConfig({
   //     categoryId: "DIC_kwDO...",
   //   },
   // },
+  // privacy: {
+  //   consent: false,        // 设为 true 后，GA4 仅在访客主动同意后才加载
+  //   showFooterLink: false, // 设为 true 后，在页脚显示 /privacy/ 入口
+  // },
+  // engagement: {
+  //   views: { provider: "vercount" }, // "none" / "vercount" / "busuanzi"
+  //   likes: { provider: "local" },    // "none" / "local"（仅存浏览器 localStorage）
+  //   newsletter: {
+  //     provider: "buttondown",        // "none" / "buttondown" / "custom"
+  //     buttondown: { username: "your-handle" },
+  //   },
+  // },
 });
 ```
 
@@ -156,15 +168,18 @@ export default defineConfig({
 | `posts.share` | 可选：文章分享按钮配置（`enabled` 与 `channels`：`copy` / `x` / `weibo` / `native`） |
 | `posts.authorCard` | 可选：是否在公开文章末尾显示作者卡片，默认 `true` |
 | `posts.externalLinksNewTab` | 可选：正文外链是否新窗口打开并附带 `rel="noopener noreferrer"`，默认 `true` |
+| `posts.codeLineNumbers` | 可选：代码块默认是否显示行号，默认 `false`（也可在单块 info string 加 `showLineNumbers`） |
 | `rss.fullText` | 可选：是否在 RSS 中输出全文 HTML（默认 `false` 仅输出摘要）；同时生成分类/标签独立订阅源 |
 | `socials[]` | 首页快捷入口与文末作者卡片的入口列表，数组顺序即显示顺序；`primary: true` 用于突出主入口，最多设置一个 |
 | `comments` | 可选：评论系统配置（`provider`: `"none"` / `"remark42"` / `"giscus"`，缺省 `"none"`），对应参数统一写在 `comments.remark42` 或 `comments.giscus` |
+| `privacy` | 可选：隐私与同意横幅配置（`consent`: 启用 GA4 时先征求同意再加载；`showFooterLink`: 在页脚显示 `/privacy/` 链接，均默认 `false`） |
+| `engagement` | 可选：互动组件配置（`views`: `"none"` / `"vercount"` / `"busuanzi"`；`likes`: `"none"` / `"local"`；`newsletter`: `"none"` / `"buttondown"` / `"custom"`），默认全部关闭 |
 
 `site.footer.copyright` 里的 `{year}` 会替换成站点时区下的当前年份；`site.footer.links` 适合放 ICP 备案、公安备案或其它页脚入口，内容为空时整行不渲染。
 
 分类贴纸色默认从 8 色调色板（`cyan` / `pink` / `yellow` / `blue` / `green` / `orange` / `violet` / `lime`）按分类名做稳定哈希选取，同一分类每次构建颜色一致，不是随机色。只有想固定某个分类的颜色时才需要写 `categories.colors`；新分类不配置也会自动获得颜色。
 
-> `site.lang` 只影响 `<html lang>`、分享卡片 locale、RSS 与 JSON-LD 的语言元数据，不会自动翻译界面文案。
+> `site.lang` 用于设置 `<html lang>`、分享卡片 locale、RSS 与 JSON-LD 语言元数据，同时会自动切换中英文界面文案（`en` / `en-*` 使用英文，其余默认中文）与 OG 卡片标签。
 >
 > `site.timeZone` 只影响日期展示与页脚年份；`date` / `updated` 的注入钩子独立运行，固定使用 `Asia/Shanghai`。
 
@@ -201,7 +216,7 @@ export default defineConfig({
 
 文章存放在 `src/content/blog/` 下。**一级子目录名就是分类，文件名就是 URL slug**。例如 `src/content/blog/tech/hello-world.md` 会归入 `tech` 分类。
 
-文章使用 Markdown，并通过 frontmatter 设置元信息：
+文章使用 Markdown 或 MDX（`.md` / `.mdx`），并通过 frontmatter 设置元信息；`.mdx` 可直接导入并渲染 Astro 组件，同样兼容私密加密、Pagefind 搜索、字体子集与全文 RSS：
 
 ```yaml
 ---
@@ -230,6 +245,38 @@ cover: /images/cover.png # 可选：封面图片
 | `feat(blog): 发布新文章` | 新文章自动写入 `date`；已有文章更新 `updated` |
 | `fix(blog): 修正文章错字` | 不刷新 `updated`；`chore` 提交同样如此 |
 | 提交信息包含 `[skip-updated]` | 跳过 `updated` 刷新 |
+
+### 代码块增强
+
+围栏代码块支持文件名标题、行高亮、diff 标记与可选行号（复制 diff 代码块时会自动跳过删除行）：
+
+````markdown
+```ts title="src/foo.ts" {2,4-5} showLineNumbers
+const a = 1;
+const b = 2; // [!code --]
+const b = 3; // [!code ++]
+console.log(a + b);
+```
+````
+
+### 提示块（Admonition）
+
+支持 GitHub 风格引用提示块（`NOTE` / `TIP` / `IMPORTANT` / `WARNING` / `CAUTION` / `DANGER`），可选自定义标题：
+
+```markdown
+> [!TIP] 小技巧
+> 这里支持**嵌套列表**、行内代码与代码块。
+```
+
+### 数学公式与 Mermaid 图表
+
+- **数学公式（KaTeX）**：支持行内 `$E=mc^2$` 与块级 `$$...$$`，仅在包含公式的文章页按需加载样式。
+- **Mermaid 图表**：使用 ```` ```mermaid ```` 围栏代码块，客户端懒加载渲染并自动跟随明暗主题；无 JS 或渲染失败时保留源码。
+
+### 图片优化
+
+- **`src/assets/` 本地图片**：MDX/Markdown 使用相对路径引用时直接走 Astro 原生图片优化管线（自动格式转换与尺寸处理），不会触发未解析告警。
+- **`public/` 与远程外链图片**：构建期自动补齐 `width`/`height` 与灯箱尺寸元数据以减少布局偏移，正文首图自动附带 `fetchpriority="high"`（仅 eager 时生效），不做额外本地转码。
 
 ## 📄 自定义关于页
 
@@ -296,9 +343,10 @@ stats: true
 ### 可选集成
 
 - **remark42 / Giscus 评论**：统一在 `manga-paper.config.ts` 的 `comments` 中配置（`provider` 单选 `"none"` / `"remark42"` / `"giscus"`，缺省为 `"none"`）。选择 `remark42` 时填入 `comments.remark42`（`host`、`siteId`）；选择 `giscus` 时填入 `comments.giscus`（`repo` / `repoId` / `category` / `categoryId` 等）。CSP 会自动放行对应域名。评论区只在公开文章中渲染，并自动跟随明暗主题。
-- **Google Analytics 4**：配置 `PUBLIC_GA_MEASUREMENT_ID` 后启用；只在生产构建且非 `noindex` 页面加载。GA4 可能使用 Cookie，请根据目标地区与适用法规配置访客同意机制。
+- **Google Analytics 4**：配置 `PUBLIC_GA_MEASUREMENT_ID` 后启用；只在生产构建且非 `noindex` 页面加载。GA4 可能使用 Cookie，开启 `privacy.consent = true` 后会在底部显示等价的「拒绝 / 接受」同意横幅，未同意前不会初始化 `dataLayer` 或请求 `gtag.js`；隐私说明页模板位于 `/privacy/`（`src/pages/privacy.astro`），可通过 `privacy.showFooterLink = true` 挂载到页脚。
 - **Google Search Console**：可以使用 DNS TXT（通常更方便）或 HTML meta 标记验证。验证后提交 `https://你的域名/sitemap-index.xml`。
 - **Vercel Web Analytics / Speed Insights**：仅适用于 Vercel 部署，两个开关可以独立启用。未启用时，模板不会主动加载对应统计脚本。
+- **可选互动组件（`engagement`）**：访问量（`vercount` / `busuanzi`）、本地点赞（`localStorage`，无后端）与 Newsletter 订阅（`buttondown` / `custom` 原生 HTML 表单，零 JS SDK）默认全部为 `"none"`，零第三方请求。启用后 CSP 会自动放行对应域名（`script-src` / `connect-src` / `form-action`），且 `/privacy/` 隐私页会自动列出启用项与数据去向。
 
 ## 🌐 部署
 

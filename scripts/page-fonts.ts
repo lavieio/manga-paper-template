@@ -148,17 +148,23 @@ function cssExtras(): string {
   return out;
 }
 
-/** 私密文章：字符集 + 需要并上它们的页面（文章页与 /private 列表页） */
+/** 私密文章：产物里是密文，解锁后要用的字形只能从源码取 */
+const POST_EXT = /\.(?:md|mdx)$/i;
+const SLUG_FRONTMATTER = /^slug:\s*(.+)$/m;
+
 function privateCharset(): { chars: string; pages: Set<string> } {
   let chars = "";
   const pages = new Set<string>();
 
   for (const file of walk(CONTENT_DIR)) {
-    if (!file.endsWith(".md")) continue;
+    if (!POST_EXT.test(file)) continue;
     const source = readFileSync(file, "utf8");
-    if (!PRIVATE_FRONTMATTER.test(source)) continue;
+    const frontmatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "";
+    if (!PRIVATE_FRONTMATTER.test(frontmatter)) continue;
+    const customSlug = SLUG_FRONTMATTER.exec(frontmatter)?.[1]?.trim().replace(/^["']|["']$/g, "");
+    const slug = customSlug || basename(file).replace(POST_EXT, "");
     chars += source;
-    pages.add(`posts/${basename(file).replace(/\.md$/, "")}/index.html`);
+    pages.add(`posts/${slug}/index.html`);
   }
   if (pages.size > 0) pages.add("private/index.html");
   return { chars, pages };

@@ -1,0 +1,56 @@
+---
+/**
+ * 文章顶部阅读进度条（纯粹装饰性，aria-hidden="true"）。
+ * 优先使用原生 CSS Scroll-Driven Animation（Zero JS scroll listener），
+ * 老浏览器由 `src/scripts/reading-progress.ts` 自动回退。
+ */
+---
+
+<div class="reading-progress" data-reading-progress aria-hidden="true" hidden>
+  <div class="reading-progress-bar" data-reading-progress-bar />
+</div>
+
+<style>
+  .reading-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    z-index: 60;
+    pointer-events: none;
+    background: transparent;
+  }
+  .reading-progress-bar {
+    width: 100%;
+    height: 100%;
+    background: var(--red);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      @keyframes reading-progress-grow {
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
+        }
+      }
+      .reading-progress-bar {
+        animation-name: reading-progress-grow;
+        animation-duration: auto;
+        animation-timing-function: linear;
+      }
+      [data-reading-progress-bar] {
+        animation-timeline: scroll(root block);
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reading-progress {
+      display: none;
+    }
+  }
+</style>

@@ -20,7 +20,7 @@ Built with Astro, MangaPaper generates a fully static site, so you do not need t
 - **Self-hosted fonts:** Uses Maple Mono NF CN and generates font subsets from site content during the build, without relying on a third-party font CDN.
 - **Complete content organization:** Featured posts, a category index, tags, series, an explore hub, an archive timeline, drafts (previewable in dev), and pagination (8 posts per page by default).
 - **Explore hub and category/series indexes:** `/explore/` gathers category, tag, and series entry points, `/categories/` lists all categories, and `/series/` lists multi-part series. The all-posts page is a flat paginated feed; categories, tags, and series are reached through the explore hub, and the main navigation stays at five items.
-- **Reading enhancements:** Table of contents with scroll highlighting, heading anchor copying, external link handling, one-click code copying, native post share buttons (copy link / X / Weibo / Web Share), author card below posts, PhotoSwipe image lightbox, and build-time image dimensions to help reduce layout shifts.
+- **Reading enhancements:** Table of contents with scroll highlighting, reading progress bar (scroll-driven animation), heading anchor copying, external link handling, one-click code copying, native post share buttons (copy link / X / Weibo / Web Share), author card below posts, PhotoSwipe image lightbox, and build-time image dimensions to help reduce layout shifts.
 - **Static full-text search:** Pagefind generates the search index at build time with Chinese support, `/` or `Ctrl/⌘ + K` shortcuts, URL query sync, category filters, and recent search history.
 - **SEO and sharing:** Generates a sitemap, RSS feed, and `robots.txt`, plus 1200 × 630 OG images for public posts. In production builds, drafts and private posts are excluded from public indexes and do not receive share images; drafts remain previewable under `npm run dev`.
 - **Private posts:** Content is encrypted with AES-256-GCM during the build; only ciphertext is published to the static site. Readers enter a password at `/private`, where content is decrypted in the browser.
@@ -140,6 +140,18 @@ export default defineConfig({
   //     categoryId: "DIC_kwDO...",
   //   },
   // },
+  // privacy: {
+  //   consent: false,        // Set true to load GA4 only after explicit visitor opt-in
+  //   showFooterLink: false, // Set true to show the /privacy/ link in the footer
+  // },
+  // engagement: {
+  //   views: { provider: "vercount" }, // "none" / "vercount" / "busuanzi"
+  //   likes: { provider: "local" },    // "none" / "local" (browser localStorage only)
+  //   newsletter: {
+  //     provider: "buttondown",        // "none" / "buttondown" / "custom"
+  //     buttondown: { username: "your-handle" },
+  //   },
+  // },
 });
 ```
 
@@ -156,15 +168,18 @@ export default defineConfig({
 | `posts.share` | Optional: post share button config (`enabled` and `channels`: `copy` / `x` / `weibo` / `native`) |
 | `posts.authorCard` | Optional: whether to show the author card below public posts; defaults to `true` |
 | `posts.externalLinksNewTab` | Optional: open external links in a new tab with `rel="noopener noreferrer"`; defaults to `true` |
+| `posts.codeLineNumbers` | Optional: show line numbers on code blocks by default; defaults to `false` (or pass `showLineNumbers` per block) |
 | `rss.fullText` | Optional: include full post HTML in RSS feeds (defaults to `false` summary-only); category/tag feeds are generated automatically |
 | `socials[]` | Homepage shortcuts and author-card links, displayed in array order; `primary: true` highlights the main link. Set it on at most one item. |
 | `comments` | Optional: comment provider config (`provider`: `"none"` / `"remark42"` / `"giscus"`, defaults to `"none"`). Configure `comments.remark42` or `comments.giscus` right in `manga-paper.config.ts` |
+| `privacy` | Optional: privacy & consent banner config (`consent`: require opt-in before loading GA4; `showFooterLink`: show `/privacy/` in the footer; both default to `false`) |
+| `engagement` | Optional: engagement widgets (`views`: `"none"` / `"vercount"` / `"busuanzi"`; `likes`: `"none"` / `"local"`; `newsletter`: `"none"` / `"buttondown"` / `"custom"`), all disabled by default |
 
 The `{year}` placeholder in `site.footer.copyright` is replaced with the current year in the site time zone. `site.footer.links` is intended for ICP / public-security filings or other footer entries; the row is not rendered when the list is empty.
 
 Category sticker colors are chosen from an 8-color palette (`cyan` / `pink` / `yellow` / `blue` / `green` / `orange` / `violet` / `lime`) by a stable hash of the category name. The same category gets the same color on every build; it is not random. `categories.colors` is only needed when you want to pin a specific color; new categories get a color automatically.
 
-> `site.lang` only affects language metadata such as `<html lang>`, share-card locale, RSS and JSON-LD; it does not translate UI copy.
+> `site.lang` sets `<html lang>`, share-card locale, RSS, and JSON-LD language metadata, and automatically switches UI copy and OG card labels between Chinese and English (`en` / `en-*` selects English; others default to Chinese).
 >
 > `site.timeZone` only affects displayed dates and the footer year. The `date` / `updated` injection hook runs independently and always uses `Asia/Shanghai`.
 
@@ -201,7 +216,7 @@ Run these commands from the project root:
 
 Store posts in `src/content/blog/`. **The first-level directory is the category, and the filename becomes the URL slug.** For example, `src/content/blog/tech/hello-world.md` belongs to the `tech` category.
 
-Posts use Markdown with frontmatter metadata:
+Posts use Markdown or MDX (`.md` / `.mdx`) with frontmatter metadata. `.mdx` posts can import and render Astro components directly while remaining compatible with private encryption, Pagefind search, font subsetting, and full-text RSS:
 
 ```yaml
 ---
@@ -230,6 +245,38 @@ You normally do not need to update `date` or `updated` manually. Git hooks handl
 | `feat(blog): publish a post` | Adds `date` to a new post; updates `updated` on an existing post |
 | `fix(blog): correct a typo` | Does not refresh `updated`; `chore` commits behave the same way |
 | Commit message contains `[skip-updated]` | Skips the `updated` refresh |
+
+### Code block enhancements
+
+Fenced code blocks support titles, line highlighting, diff markers, and optional line numbers (removed diff lines are skipped when copying):
+
+````markdown
+```ts title="src/foo.ts" {2,4-5} showLineNumbers
+const a = 1;
+const b = 2; // [!code --]
+const b = 3; // [!code ++]
+console.log(a + b);
+```
+````
+
+### Admonitions
+
+GitHub-style callouts (`NOTE` / `TIP` / `IMPORTANT` / `WARNING` / `CAUTION` / `DANGER`) are supported with optional custom titles:
+
+```markdown
+> [!TIP] Quick tip
+> Nested **lists**, inline code, and fenced code blocks work inside callouts.
+```
+
+### Math formulas and Mermaid diagrams
+
+- **Math (KaTeX):** Supports inline `$E=mc^2$` and block `$$...$$` formulas. Styles are loaded only on posts containing math.
+- **Mermaid diagrams:** Use ```` ```mermaid ```` fenced blocks. Diagrams are lazy-loaded client-side, follow the light/dark theme, and fall back to source code if JS fails.
+
+### Image optimization
+
+- **Local images in `src/assets/`:** Relative imports in Markdown/MDX go directly through Astro's native image optimization pipeline without triggering unresolved-size warnings.
+- **`public/` and remote images:** Build time injects `width`/`height` and lightbox metadata to prevent layout shifts, and the first eager post image gets `fetchpriority="high"`, with no extra local transcoding.
 
 ## 📄 Customize the About page
 
@@ -296,9 +343,10 @@ Private posts are excluded from public post listings, archives, tags, categories
 ### Optional integrations
 
 - **remark42 / Giscus comments:** Configure comments in one place under `comments` in `manga-paper.config.ts` (`provider`: `"none"` / `"remark42"` / `"giscus"`, defaults to `"none"`). Fill in `comments.remark42` (`host`, `siteId`) for remark42, or `comments.giscus` (`repo`, `repoId`, `category`, `categoryId`, etc.) for Giscus. CSP automatically allows the configured origin. Comments only render on public posts and follow the light/dark theme.
-- **Google Analytics 4:** Enabled by `PUBLIC_GA_MEASUREMENT_ID` and loaded only in production builds on pages not marked `noindex`. GA4 may use cookies; configure consent controls according to your audience and applicable laws.
+- **Google Analytics 4:** Enabled by `PUBLIC_GA_MEASUREMENT_ID` and loaded only in production builds on pages not marked `noindex`. GA4 may use cookies; set `privacy.consent = true` to show a non-blocking banner with equal Decline / Accept buttons so `gtag.js` is never loaded before consent. Customize the privacy policy template at `/privacy/` (`src/pages/privacy.astro`) and optionally link it from the footer via `privacy.showFooterLink = true`.
 - **Google Search Console:** Verify with a DNS TXT record or an HTML meta tag. After verification, submit `https://your-domain/sitemap-index.xml`.
 - **Vercel Web Analytics / Speed Insights:** Available only on Vercel. The two options can be enabled independently. The template does not load their scripts unless enabled.
+- **Optional engagement widgets (`engagement`):** View counter (`vercount` / `busuanzi`), local likes (`localStorage`, no backend), and Newsletter signup (`buttondown` / `custom` native HTML form with zero JS SDK) all default to `"none"` (zero third-party requests). When enabled, CSP automatically allowlists the required origins (`script-src` / `connect-src` / `form-action`) and `/privacy/` lists active integrations.
 
 ## 🌐 Deployment
 

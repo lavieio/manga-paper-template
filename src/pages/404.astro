@@ -14,10 +14,11 @@
  *    错位铺一层墨色纸影，既保留手裁纸边、又拿到站点标志性的硬阴影。
  */
 import "../styles/404.css";
+import { ui } from "../config";
 import Base from "../layouts/Base.astro";
 ---
 
-<Base title="404" noindex>
+<Base title={ui.notFound.title} noindex>
   <section class="nf" aria-labelledby="nf-title">
     <div class="nf-stack">
       {/* 纸外的铅笔痕 */}
@@ -36,10 +37,10 @@ import Base from "../layouts/Base.astro";
           </div>
 
           <div class="nf-message">
-            <h1 class="nf-title" id="nf-title">这一页走丢了</h1>
+            <h1 class="nf-title" id="nf-title">{ui.notFound.heading}</h1>
             <p class="nf-desc">
-              这一格没有找到。<br />
-              可能被擦掉了，也可能还没画完。
+              {ui.notFound.descLine1}<br />
+              {ui.notFound.descLine2}
             </p>
           </div>
         </div>
@@ -49,7 +50,7 @@ import Base from "../layouts/Base.astro";
     <div class="nf-actions">
       <a class="nf-btn" href="/">
         <span class="nf-arrow" aria-hidden="true">←</span>
-        <span>回到首页</span>
+        <span>{ui.notFound.backHome}</span>
       </a>
     </div>
   </section>

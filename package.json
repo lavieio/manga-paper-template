@@ -1,7 +1,7 @@
 {
   "name": "manga-paper",
   "type": "module",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": true,
   "scripts": {
     "dev": "npm run fonts && astro dev",
@@ -16,13 +16,18 @@
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.1",
+    "@astrojs/mdx": "^8.1.6",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.4",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
     "astro": "^7.3.2",
     "image-size": "^2.0.4",
-    "photoswipe": "^5.4.4"
+    "katex": "^0.19.4",
+    "mermaid": "^13.0.0",
+    "photoswipe": "^5.4.4",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",

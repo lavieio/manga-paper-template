@@ -1,12 +1,18 @@
 import { defineConfig } from "astro/config";
 import { rehypeHeadingIds, unified } from "@astrojs/markdown-remark";
 import sitemap from "@astrojs/sitemap";
+import mdx from "@astrojs/mdx";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 import rehypeImageSize from "./src/plugins/rehype-image-size.ts";
 import rehypeCodeCopy from "./src/plugins/rehype-code-copy.ts";
 import rehypeTableHeaders from "./src/plugins/rehype-table-headers.ts";
 import rehypeTableScroll from "./src/plugins/rehype-table-scroll.ts";
 import rehypeHeadingAnchors from "./src/plugins/rehype-heading-anchors.ts";
 import rehypeExternalLinks from "./src/plugins/rehype-external-links.ts";
+import rehypeAdmonitions from "./src/plugins/rehype-admonitions.ts";
+import rehypeMermaid from "./src/plugins/rehype-mermaid.ts";
+import { createCodeEnhancementTransformer } from "./src/plugins/shiki-code-enhancements.ts";
 import userConfig from "./manga-paper.config.ts";
 import { collectHiddenSlugs, collectPostLastmod } from "./src/plugins/private-slugs.ts";
 import { loadEnvFiles } from "./src/utils/env/load-env.ts";
@@ -30,6 +36,7 @@ const SITEMAP_EXCLUDED = ["/private", "/search"];
 const siteUrl = siteUrlOrPlaceholder(process.env.SITE_URL);
 const siteOrigin = new URL(siteUrl).origin;
 const externalLinksNewTab = userConfig.posts.externalLinksNewTab ?? true;
+const codeLineNumbers = userConfig.posts.codeLineNumbers ?? false;
 
 export default defineConfig({
   output: "static",
@@ -38,6 +45,7 @@ export default defineConfig({
   // 拒绝占位域名的构建前检查在 scripts/preflight.ts，挂在 npm run build 链上。
   site: siteUrl,
   integrations: [
+    mdx(),
     sitemap({
       filter: (page) => {
         // 路径是百分号编码的（中文 slug），需解码后再与文件名比较
@@ -69,11 +77,19 @@ export default defineConfig({
     inlineStylesheets: "always",
   },
   markdown: {
+    syntaxHighlight: {
+      type: "shiki",
+      excludeLangs: ["mermaid"],
+    },
     // Astro 7 默认 Sätteri；rehype 插件需声明 unified 处理器（官方回退路径）
     processor: unified({
+      remarkPlugins: [remarkMath],
       rehypePlugins: [
         rehypeImageSize,
+        rehypeAdmonitions,
+        rehypeMermaid,
         rehypeCodeCopy,
+        [rehypeKatex, { throwOnError: false, strict: "ignore" }],
         rehypeTableHeaders,
         rehypeTableScroll,
         rehypeHeadingIds,
@@ -86,6 +102,9 @@ export default defineConfig({
       // 低于 AA（老版 github-dark 更差，3.05）；default 的注释是 6.15:1。
       // 代价是代码块底色由 #22272e 换成 #0d1117、配色整体更亮一些。
       themes: { light: "github-light", dark: "github-dark-default" },
+      transformers: [
+        createCodeEnhancementTransformer({ defaultLineNumbers: codeLineNumbers }),
+      ],
     },
   },
 });

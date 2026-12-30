@@ -16,6 +16,7 @@
 import userConfig from "./manga-paper.config.ts";
 import { collectPostRedirects } from "./src/plugins/private-slugs.ts";
 import { resolveCommentsConfig } from "./src/utils/content/comments.ts";
+import { resolveEngagementConfig } from "./src/utils/content/engagement.ts";
 import {
   buildHeaderRules,
   toVercelHeaders,
@@ -29,6 +30,7 @@ loadEnvFiles();
 const comments = resolveCommentsConfig(userConfig.comments, {
   defaultLang: userConfig.site.lang,
 });
+const engagement = resolveEngagementConfig(userConfig.engagement);
 
 export const config = {
   // 把部署设置写死，免得依赖面板里点的 preset；本文件即唯一来源
@@ -46,6 +48,8 @@ export const config = {
       remark42Host: comments.provider === "remark42" ? comments.host : undefined,
       giscusEnabled: comments.provider === "giscus",
       gaMeasurementId: process.env.PUBLIC_GA_MEASUREMENT_ID,
+      viewsProvider: engagement.views.provider,
+      newsletterActionOrigin: engagement.newsletter.actionOrigin,
     }),
   ),
   redirects: toVercelRedirects(collectPostRedirects()),

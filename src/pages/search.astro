@@ -1,4 +1,5 @@
 ---
+import { ui } from "../config";
 import Base from "../layouts/Base.astro";
 import { getPublishedPosts } from "../utils/content/posts";
 import { summarizeCategories } from "../utils/content/taxonomy";
@@ -6,40 +7,40 @@ import { summarizeCategories } from "../utils/content/taxonomy";
 const categories = summarizeCategories(await getPublishedPosts());
 ---
 
-<Base title="搜索" description="站内全文检索（Pagefind），标题与正文都搜，输入即搜。" noindex>
-  <div class="page-head"><h1>搜索</h1></div>
+<Base title={ui.search.title} description={ui.search.description} noindex>
+  <div class="page-head"><h1>{ui.search.heading}</h1></div>
 
   <div class="search-box">
     <span class="prompt" aria-hidden="true">&gt;_</span>
     <input
       type="search"
-      placeholder="输入关键词…"
-      aria-label="搜索文章"
+      placeholder={ui.search.placeholder}
+      aria-label={ui.search.inputAria}
       autocomplete="off"
       data-search-input
     />
     <button
       type="button"
       class="clear-btn"
-      aria-label="清空搜索词"
+      aria-label={ui.search.clearAria}
       data-search-clear
       hidden
     >
-      清空
+      {ui.search.clear}
     </button>
     <span class="hint" aria-hidden="true">Enter</span>
   </div>
 
   {
     categories.length > 0 && (
-      <div class="filter-bar" role="group" aria-label="按分类筛选">
+      <div class="filter-bar" role="group" aria-label={ui.search.filterAria}>
         <button
           type="button"
           class="filter-chip is-active"
           data-filter-category=""
           aria-pressed="true"
         >
-          全部
+          {ui.search.allCategories}
         </button>
         {categories.map(({ name, count }) => (
           <button
@@ -56,7 +57,7 @@ const categories = summarizeCategories(await getPublishedPosts());
   }
 
   <div class="history-bar" data-search-history hidden />
-  <p class="search-tip" data-search-tip>支持标题与全文检索；按 / 或 Ctrl/⌘ + K 可快速唤起。</p>
+  <p class="search-tip" data-search-tip>{ui.search.tip}</p>
 
   <section class="results" data-results hidden></section>
 
